@@ -7,7 +7,7 @@ import eu.fordo.mailadmin.model.DovecotAccount;
 import eu.fordo.mailadmin.model.WebAccount;
 import eu.fordo.mailadmin.service.AppConfig;
 import eu.fordo.mailadmin.service.AuditService;
-import eu.fordo.mailadmin.service.MailFolder;
+import eu.fordo.mailadmin.service.MailboxName;
 import eu.fordo.mailadmin.service.PasswordService;
 import eu.fordo.mailadmin.service.RabbitMqPublisher;
 import eu.fordo.mailadmin.service.SentryReporter;
@@ -82,6 +82,10 @@ public class DovecotAccountServlet extends HttpServlet {
                 }
             } else if ("update".equals(action)) {
                 update(req);
+                if (req.getAttribute("errorKey") != null) {
+                    doGet(req, resp); // re-render the list with the validation error
+                    return;
+                }
             } else if ("delete".equals(action)) {
                 delete(req);
             }
@@ -114,19 +118,24 @@ public class DovecotAccountServlet extends HttpServlet {
             return;
         }
 
-        // Mailbox folder (only when this install manages mailboxes): the admin's value if they
-        // typed one, else auto-derive from the address. Point several addresses at the same folder
-        // to make them share a mailbox. When management is off, store null and hide the field.
-        String mailFolder = null;
+        // Mailbox name (only when this install manages mailboxes): the admin picks a bare name;
+        // blank defaults to the address's local part. The agent turns it into the real path as
+        // prefix+name+postfix, so we reject anything that isn't a safe single name component.
+        String mailboxName = null;
         if (manageMailboxes()) {
-            String folderParam = req.getParameter("mailFolder");
-            mailFolder = (folderParam == null || folderParam.isBlank())
-                    ? MailFolder.derive(username) : folderParam.trim();
+            String nameParam = req.getParameter("mailboxName");
+            mailboxName = (nameParam == null || nameParam.isBlank())
+                    ? MailboxName.defaultFor(username) : nameParam.trim();
+            if (!MailboxName.isValid(mailboxName)) {
+                req.setAttribute("errorKey", "mailAccounts.error.invalidName");
+                req.setAttribute("submittedUsername", username);
+                return;
+            }
         }
 
         String hash = passwordService.hashDovecotPassword(password);
-        long id = dovecotAccountDao.create(username, hash, createDisabled ? "disabled" : "active", mailFolder);
-        String detail = "username=" + username + (mailFolder == null ? "" : " folder=" + mailFolder) + (createDisabled ? " (created disabled)" : "");
+        long id = dovecotAccountDao.create(username, hash, createDisabled ? "disabled" : "active", mailboxName);
+        String detail = "username=" + username + (mailboxName == null ? "" : " mailbox=" + mailboxName) + (createDisabled ? " (created disabled)" : "");
         auditService.record(req, "dovecot_account_created", "dovecot_account", id, detail);
 
         if (webAccountId != null) {
@@ -162,18 +171,22 @@ public class DovecotAccountServlet extends HttpServlet {
                     "webAccountId=" + webAccountId);
         }
 
-        // Mailbox folder (only when this install manages mailboxes): blank re-derives from the
-        // address (a mailbox always needs a location), so it can't be accidentally cleared. A
-        // change triggers a sync since it alters the userdb. When off, the folder is left untouched.
+        // Mailbox name (only when this install manages mailboxes): blank re-defaults to the local
+        // part, so it's never cleared; an invalid (path-like) name is rejected without saving. A
+        // change triggers a sync since it alters the Postfix map. When off, the name is untouched.
         if (manageMailboxes()) {
-            String folderParam = req.getParameter("mailFolder");
-            String newFolder = (folderParam == null || folderParam.isBlank())
-                    ? MailFolder.derive(username) : folderParam.trim();
-            if (!java.util.Objects.equals(account.getMailFolder(), newFolder)) {
-                dovecotAccountDao.setMailFolder(id, newFolder);
-                auditService.record(req, "dovecot_account_folder_changed", "dovecot_account", id,
-                        "username=" + username + " folder=" + newFolder);
-                RabbitMqPublisher.publishIfAutoSyncEnabled("auto: folder changed for " + username);
+            String nameParam = req.getParameter("mailboxName");
+            String newName = (nameParam == null || nameParam.isBlank())
+                    ? MailboxName.defaultFor(username) : nameParam.trim();
+            if (!MailboxName.isValid(newName)) {
+                req.setAttribute("errorKey", "mailAccounts.error.invalidName");
+                return;
+            }
+            if (!java.util.Objects.equals(account.getMailFolder(), newName)) {
+                dovecotAccountDao.setMailFolder(id, newName);
+                auditService.record(req, "dovecot_account_mailbox_changed", "dovecot_account", id,
+                        "username=" + username + " mailbox=" + newName);
+                RabbitMqPublisher.publishIfAutoSyncEnabled("auto: mailbox name changed for " + username);
             }
         }
 

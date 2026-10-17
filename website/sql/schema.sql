@@ -25,7 +25,7 @@ CREATE TABLE dovecot_accounts (
     username      VARCHAR(190) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
     status        ENUM('active', 'disabled') NOT NULL DEFAULT 'active',
-    mail_folder   VARCHAR(255) NULL,     -- Dovecot userdb mail location; several addresses may share one (aliases). See MailFolder / sync-agent.
+    mail_folder   VARCHAR(255) NULL,     -- mailbox NAME chosen in the UI (a safe single component, not a path); the sync agent expands it to the on-disk path via its mailbox.path_template. Several addresses may share one (aliases). See MailboxName / sync-agent.
     created_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;

@@ -47,12 +47,6 @@
             <div class="setting-label"><%= msgs.get("serverConfig.mailbox.manage") %></div>
             <div class="setting-control"><span class="badge"><%= manageMailboxes ? msgs.get("serverConfig.mailbox.on") : msgs.get("serverConfig.mailbox.off") %></span></div>
         </div>
-        <% if (manageMailboxes) { %>
-        <div class="setting">
-            <div class="setting-label"><%= msgs.get("serverConfig.mailbox.base") %></div>
-            <div class="setting-control"><span class="setting-value"><%= request.getAttribute("mailFolderBase") %></span></div>
-        </div>
-        <% } %>
         <p class="muted" style="margin-top:1rem;"><%= msgs.get("serverConfig.mailbox.hint") %> <code><%= (String) request.getAttribute("configFilePath") %></code></p>
     </div>
 

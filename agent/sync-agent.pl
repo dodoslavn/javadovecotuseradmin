@@ -109,14 +109,55 @@ sub run_sync {
     my ($ok, $err) = write_atomic($passdb_path, \@passdb_lines);
     return (0, "passdb: $err") unless $ok;
 
-    # userdb (optional): email:folder, only for accounts that have a folder set. Several
-    # addresses may share one folder — that's exactly how aliases map to a shared mailbox.
-    # Skipped entirely if dovecot.userdb_path isn't configured (backward compatible).
-    my $userdb_path = $cfg->{'dovecot.userdb_path'};
-    if (defined $userdb_path && $userdb_path ne '') {
-        my @userdb_lines = map { "$_->[0]:$_->[2]\n" } grep { defined $_->[2] && $_->[2] ne '' } @$rows;
-        ($ok, $err) = write_atomic($userdb_path, \@userdb_lines);
-        return (0, "userdb: $err") unless $ok;
+    # Mailbox map (optional): one "email<TAB>path" line per active account that has a mailbox
+    # name. This is the Postfix virtual_mailbox_maps source (hash:). The DB stores only the bare
+    # name chosen in the web UI; the on-disk layout lives HERE, on the mail host, as a template
+    # (mailbox.path_template) with placeholders substituted per account:
+    #   $USER   the mailbox name from the DB        $LOCAL  the address local part (before @)
+    #   $DOMAIN the address domain (after @)        $EMAIL  the full address
+    # e.g. template "$DOMAIN/$USER/Maildir/" + dodoslav@fordo.eu -> "fordo.eu/dodoslav/Maildir/".
+    # Several addresses may share one name (shared mailbox). Defence in depth: every substituted
+    # value is rejected if it contains a slash, backslash, "..", or whitespace, so neither a
+    # crafted name nor a crafted address can escape the mailbox base — only the template author's
+    # own slashes shape the path. Skipped entirely if map_path or path_template isn't configured.
+    my $map_path = $cfg->{'mailbox.map_path'};
+    my $template = $cfg->{'mailbox.path_template'};
+    if (defined $map_path && $map_path ne '' && defined $template && $template ne '') {
+        my @map_lines;
+        for my $row (@$rows) {
+            my ($email, undef, $name) = @$row;
+            next unless defined $name && $name ne '';
+            my ($local, $domain) = split /\@/, $email, 2;
+            $local  //= $email;
+            $domain //= '';
+            my $unsafe = 0;
+            for my $v ($name, $local, $domain, $email) {
+                $unsafe = 1 if $v =~ m{[/\\\s]} || $v =~ /\.\./;
+            }
+            if ($unsafe) {
+                log_msg('ERROR', "skipping mailbox map entry for $email: unsafe name/address component");
+                next;
+            }
+            my $path = $template;
+            $path =~ s/\$USER/$name/g;
+            $path =~ s/\$DOMAIN/$domain/g;
+            $path =~ s/\$LOCAL/$local/g;
+            $path =~ s/\$EMAIL/$email/g;
+            push @map_lines, "$email\t$path\n";
+        }
+        ($ok, $err) = write_atomic($map_path, \@map_lines);
+        return (0, "mailbox map: $err") unless $ok;
+
+        # Rebuild the hash db (e.g. "postmap /etc/postfix/virtual-mailbox"). Separate from the
+        # Dovecot reload below — this is Postfix's map, that's Dovecot's passdb.
+        my $map_reload = $cfg->{'mailbox.reload_command'};
+        if (defined $map_reload && $map_reload ne '') {
+            my $out = `$map_reload 2>&1`;
+            if ($? != 0) {
+                chomp $out;
+                return (0, "mailbox map written but reload failed: $out");
+            }
+        }
     }
 
     my $reload_cmd = $cfg->{'dovecot.reload_command'} || 'doveadm reload';

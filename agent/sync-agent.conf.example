@@ -42,11 +42,24 @@ rabbitmq.routingKey=account.changed
 # Where Dovecot's passwd-file passdb actually lives (dovecot -n | grep passdb).
 dovecot.passdb_path=/etc/dovecot/passdb
 
-# Optional: where to write the userdb mapping (one "email:folder" line per mailbox that has a
-# folder set — the website auto-derives one per address, aliases can share a folder). Leave unset
-# to skip writing it entirely (passdb-only, as before). Point it at the file your Dovecot userdb
-# passwd-file reads for mail locations.
-dovecot.userdb_path=/etc/dovecot/userdb
+# Optional mailbox map (Postfix virtual_mailbox_maps source). One "email<TAB>path" line per
+# active account that has a mailbox name. The DB stores only the bare NAME chosen in the web UI;
+# the on-disk layout is built HERE from mailbox.path_template, with these placeholders filled in
+# per account:
+#   $USER   the mailbox name from the DB      $LOCAL  the address local part (before @)
+#   $DOMAIN the address domain (after @)      $EMAIL  the full address
+# A web user can never inject a path: every substituted value is rejected if it contains /, \,
+# "..", or whitespace, so only the slashes you put in the template shape the path.
+# Leave mailbox.map_path (or path_template) unset to skip writing this file entirely.
+#
+# Example matching a Postfix setup with:
+#   virtual_mailbox_base = /data/mail
+#   virtual_mailbox_maps = hash:/etc/postfix/virtual-mailbox
+# where  dodoslav@fordo.eu  ->  fordo.eu/dodoslav/Maildir/
+mailbox.map_path=/etc/postfix/virtual-mailbox
+mailbox.path_template=$DOMAIN/$USER/Maildir/
+# Run after the map is rewritten, to rebuild the hash: db Postfix actually reads.
+mailbox.reload_command=postmap /etc/postfix/virtual-mailbox
 
 # Command run after a successful passdb rewrite. Override only if "doveadm reload" isn't
 # right for this host's Dovecot setup (e.g. a non-standard service manager).
