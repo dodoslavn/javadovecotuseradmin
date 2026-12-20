@@ -23,7 +23,7 @@ This repository contains:
 - MariaDB — this app's own database (web logins, mail account records, audit log)
 - `doveadm` (from `dovecot-core`) — generates Dovecot-compatible password hashes; the Dovecot *service* itself is stopped and disabled on this host, only the CLI tool is used
 - bcrypt (`jbcrypt`) — hashes the website's own login passwords
-- Sentry — optional error reporting (vendored jar; no apt package exists for it)
+- Sentry SDK (`sentry.jar`) — sends exceptions to Sentry/Bugsink/GlitchTip; jar provided at runtime via Tomcat shared-libs
 
 ## How to install
 Switch to the root account:
@@ -49,7 +49,7 @@ setup wizard — it walks through choosing a database, creating it, and creating
 account.
 
 ## Server configuration
-Database, RabbitMQ, and Sentry settings all live in `/etc/mailadmin/config.properties` on the
+Database and RabbitMQ settings live in `/etc/mailadmin/config.properties` on the
 host, not in the database. The admin "Server configuration" page shows all of it; only the
 RabbitMQ section is editable from the UI (it writes back to that same file) — the app
 deliberately can't rewrite its own database credentials from inside a page that needs those
@@ -61,5 +61,6 @@ same credentials to even load.
 
 ## Recommendation
 It is recommended to enable automatic OS updates on this host, preferably via
-unattended-upgrades. All installed packages come from the standard Debian repository, with
-one deliberate exception (the vendored Sentry SDK jar, since no apt package for it exists).
+unattended-upgrades. All dependencies come from the standard Debian repository — runtime
+jars are loaded from the system via Tomcat's PostResources mechanism, so apt security
+updates apply automatically on the next Tomcat restart.

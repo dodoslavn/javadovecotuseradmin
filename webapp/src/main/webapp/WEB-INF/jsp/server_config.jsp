@@ -101,19 +101,6 @@
     </div>
 
     <div class="section">
-        <h3><%= msgs.get("serverConfig.sentry") %></h3>
-        <p class="muted" style="margin-bottom:.5rem;"><%= msgs.get("serverConfig.sentry.hint") %></p>
-        <form method="post" action="${pageContext.request.contextPath}/admin/server-config">
-            <input type="hidden" name="action" value="sentry">
-            <div class="setting">
-                <div class="setting-label"><label for="sentry-dsn"><%= msgs.get("serverConfig.sentry.dsn") %></label></div>
-                <div class="setting-control setting-control--wide"><input type="text" id="sentry-dsn" name="dsn" value="<%= request.getAttribute("sentryDsn") %>" placeholder="https://...@...ingest.sentry.io/..."></div>
-            </div>
-            <div class="config-actions"><button type="submit"><%= msgs.get("serverConfig.save") %></button></div>
-        </form>
-    </div>
-
-    <div class="section">
         <%
             SyncStatus syncStatus = (SyncStatus) request.getAttribute("syncStatus");
             String forceSyncResult = (String) request.getAttribute("forceSyncResult");

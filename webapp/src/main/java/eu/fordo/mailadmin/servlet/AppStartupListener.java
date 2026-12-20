@@ -43,5 +43,6 @@ public class AppStartupListener implements ServletContextListener {
     @Override
     public void contextDestroyed(ServletContextEvent sce) {
         SyncStatusRabbitMqConsumer.stop();
+        SentryReporter.close();
     }
 }

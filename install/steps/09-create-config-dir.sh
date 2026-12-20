@@ -2,7 +2,7 @@
 source "$(dirname "$0")/../lib/common.sh"
 skip_if_done
 
-info "Creating /etc/mailadmin (holds config.properties — DB, RabbitMQ, Sentry settings)..."
+info "Creating /etc/mailadmin (holds config.properties — DB, RabbitMQ settings)..."
 mkdir -p /etc/mailadmin
 mkdir -p /var/lib/mailadmin
 chown root:tomcat /etc/mailadmin
