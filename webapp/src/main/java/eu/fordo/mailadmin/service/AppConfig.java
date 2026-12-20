@@ -13,7 +13,7 @@ import java.util.Map;
 import java.util.Properties;
 
 /**
- * Single source of truth for /etc/mailadmin/config.properties — DB, RabbitMQ, and Sentry
+ * Single source of truth for /etc/mailadmin/config.properties — DB and RabbitMQ
  * settings all live in this one file. DB settings are edited directly on the host only
  * (the app can't rewrite its own DB credentials before it can even connect). RabbitMQ
  * settings can also be updated from the admin UI via update(), which rewrites just the
@@ -83,7 +83,7 @@ public final class AppConfig {
             // The file vanished out from under a running app (e.g. deleted by mistake) — fall
             // back to reconstructing from the in-memory cache (whatever was last successfully
             // loaded) instead of treating it as empty. Otherwise the very first save after
-            // that would silently drop every other previously-known key (db.*, sentry.dsn,
+            // that would silently drop every other previously-known key (db.*, rabbitmq.*,
             // ...), not just overwrite the ones actually being updated.
             existingLines = new ArrayList<>();
             for (String key : props.stringPropertyNames()) {

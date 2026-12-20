@@ -1,0 +1,49 @@
+name: Build and Release WAR
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Download compile dependencies
+        run: |
+          JARS_DIR="/usr/share/java"
+          sudo mkdir -p "$JARS_DIR"
+
+          declare -A DEPS=(
+            ["jakarta-servlet-api.jar"]="https://repo1.maven.org/maven2/jakarta/servlet/jakarta.servlet-api/6.1.0/jakarta.servlet-api-6.1.0.jar"
+            ["mariadb-java-client.jar"]="https://repo1.maven.org/maven2/org/mariadb/jdbc/mariadb-java-client/3.5.3/mariadb-java-client-3.5.3.jar"
+            ["postgresql.jar"]="https://repo1.maven.org/maven2/org/postgresql/postgresql/42.7.5/postgresql-42.7.5.jar"
+            ["jbcrypt.jar"]="https://repo1.maven.org/maven2/org/mindrot/jbcrypt/0.4/jbcrypt-0.4.jar"
+            ["amqp-client.jar"]="https://repo1.maven.org/maven2/com/rabbitmq/amqp-client/5.25.0/amqp-client-5.25.0.jar"
+            ["slf4j-api.jar"]="https://repo1.maven.org/maven2/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar"
+            ["sentry.jar"]="https://repo1.maven.org/maven2/io/sentry/sentry/8.69.0/sentry-8.69.0.jar"
+          )
+
+          for name in "${!DEPS[@]}"; do
+            echo "Downloading $name"
+            sudo curl -sfL -o "$JARS_DIR/$name" "${DEPS[$name]}"
+          done
+
+      - name: Build WAR
+        run: bash webapp/build.sh
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: webapp/tomcatdovecotuseradmin.war
+          generate_release_notes: true

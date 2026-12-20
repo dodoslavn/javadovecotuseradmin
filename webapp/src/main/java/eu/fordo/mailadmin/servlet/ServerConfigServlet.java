@@ -23,7 +23,7 @@ import java.util.Map;
 /**
  * Admin-only. MySQL/MariaDB settings are shown read-only — the app can't safely rewrite its
  * own DB credentials before it can even connect, so those stay host-edited-file-only.
- * RabbitMQ and Sentry settings ARE editable here and get written back to
+ * RabbitMQ settings ARE editable here and get written back to
  * /etc/mailadmin/config.properties (not a DB table — see AppConfig) via AppConfig.update(),
  * which rewrites only the matching lines and leaves everything else in the file untouched.
  *
@@ -62,7 +62,6 @@ public class ServerConfigServlet extends HttpServlet {
         req.setAttribute("rmqRoutingKey", AppConfig.get("rabbitmq.routingKey", ""));
         req.setAttribute("rmqQueue", AppConfig.get("rabbitmq.queue", ""));
 
-        req.setAttribute("sentryDsn", AppConfig.get("sentry.dsn", ""));
         req.setAttribute("rmqConnected", SyncStatusRabbitMqConsumer.isConnected());
         req.setAttribute("autoSyncEnabled", "true".equals(AppConfig.get("sync.autosync", "false")));
 
@@ -79,10 +78,6 @@ public class ServerConfigServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         String action = req.getParameter("action");
-        if ("sentry".equals(action)) {
-            updateSentry(req, resp);
-            return;
-        }
         if ("forceSync".equals(action)) {
             forceSync(req, resp);
             return;
@@ -154,17 +149,4 @@ public class ServerConfigServlet extends HttpServlet {
         resp.sendRedirect(req.getContextPath() + "/admin/server-config");
     }
 
-    private void updateSentry(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        String dsn = req.getParameter("dsn");
-
-        try {
-            AppConfig.update(Map.of("sentry.dsn", dsn == null ? "" : dsn));
-            SentryReporter.reinit(); // picks up the new DSN (or turns reporting off) without a restart
-            auditService.record(req, "sentry_dsn_updated", "server_config", null, dsn == null || dsn.isBlank() ? "cleared" : "set");
-        } catch (Exception e) {
-            SentryReporter.captureException(e);
-            throw new ServletException(e);
-        }
-        resp.sendRedirect(req.getContextPath() + "/admin/server-config");
-    }
 }
