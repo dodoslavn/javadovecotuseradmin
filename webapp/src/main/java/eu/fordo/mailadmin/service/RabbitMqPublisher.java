@@ -1,6 +1,5 @@
 package eu.fordo.mailadmin.service;
 
-import com.rabbitmq.client.BuiltinExchangeType;
 import com.rabbitmq.client.Channel;
 import com.rabbitmq.client.Connection;
 import com.rabbitmq.client.ConnectionFactory;
@@ -58,7 +57,7 @@ public final class RabbitMqPublisher {
             if (routingKey.isBlank()) {
                 routingKey = DEFAULT_ROUTING_KEY;
             }
-            channel.exchangeDeclare(exchange, BuiltinExchangeType.TOPIC, true);
+            channel.exchangeDeclarePassive(exchange); // only checks it exists (fails with NOT_FOUND); the app never creates broker objects
             String body = (reason == null || reason.isBlank()) ? "changed" : reason;
             channel.basicPublish(exchange, routingKey, null, body.getBytes(StandardCharsets.UTF_8));
         }

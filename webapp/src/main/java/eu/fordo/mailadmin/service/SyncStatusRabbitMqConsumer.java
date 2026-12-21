@@ -1,6 +1,5 @@
 package eu.fordo.mailadmin.service;
 
-import com.rabbitmq.client.BuiltinExchangeType;
 import com.rabbitmq.client.Channel;
 import com.rabbitmq.client.Connection;
 import com.rabbitmq.client.ConnectionFactory;
@@ -31,8 +30,7 @@ public final class SyncStatusRabbitMqConsumer {
 
     private static final Logger LOG = Logger.getLogger(SyncStatusRabbitMqConsumer.class.getName());
     /** Default queue the sync agent's status reports are received on; overridable via rabbitmq.queue. */
-    private static final String DEFAULT_QUEUE = "mailadmin.sync-status";
-    private static final String ROUTING_KEY = "sync.status";
+    static final String DEFAULT_QUEUE = "mailadmin.sync-status";
     private static final long RETRY_DELAY_MS = 10_000;
 
     private static volatile boolean running = false;
@@ -109,14 +107,10 @@ public final class SyncStatusRabbitMqConsumer {
         connection = factory.newConnection("tomcatdovecotuseradmin-sync-status-consumer");
         Channel channel = connection.createChannel();
 
-        String exchange = AppConfig.get("rabbitmq.exchange", "mailacct.events");
         String queue = AppConfig.get("rabbitmq.queue", DEFAULT_QUEUE);
         if (queue.isBlank()) {
             queue = DEFAULT_QUEUE;
         }
-        channel.exchangeDeclare(exchange, BuiltinExchangeType.TOPIC, true);
-        channel.queueDeclare(queue, true, false, false, null);
-        channel.queueBind(queue, exchange, ROUTING_KEY);
 
         connected = true;
         LOG.info("RabbitMQ sync-status consumer connected (" + factory.getHost() + "), listening on " + queue);
