@@ -50,7 +50,6 @@ public class ServerConfigServlet extends HttpServlet {
         req.setAttribute("dbUrl", dbUrl);
         req.setAttribute("dbSystemName", DbSystem.fromCode(AppConfig.get("db.system", "")).displayName());
         req.setAttribute("dbUser", AppConfig.get("db.user", ""));
-        req.setAttribute("dbPasswordSet", !AppConfig.get("db.password", "").isBlank());
 
         req.setAttribute("manageMailboxes", AppConfig.getBoolean("mail.manageMailboxes", true));
 

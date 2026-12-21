@@ -152,10 +152,6 @@
             <div class="setting-label"><%= msgs.get("serverConfig.dbUser") %></div>
             <div class="setting-control"><span class="setting-value"><%= request.getAttribute("dbUser") %></span></div>
         </div>
-        <div class="setting">
-            <div class="setting-label"><%= msgs.get("serverConfig.password") %></div>
-            <div class="setting-control"><span class="badge"><%= ((Boolean) request.getAttribute("dbPasswordSet")) ? msgs.get("serverConfig.passwordSet") : msgs.get("serverConfig.passwordNotSet") %></span></div>
-        </div>
         <p class="muted" style="margin-top:1rem;"><%= msgs.get("serverConfig.mysqlReadOnlyHint") %> <code><%= (String) request.getAttribute("configFilePath") %></code></p>
     </div>
 
