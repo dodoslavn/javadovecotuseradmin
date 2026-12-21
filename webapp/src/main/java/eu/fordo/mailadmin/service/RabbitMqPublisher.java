@@ -20,9 +20,6 @@ import java.nio.charset.StandardCharsets;
  */
 public final class RabbitMqPublisher {
 
-    /** Default routing key for the outbound "something changed" signal; overridable via rabbitmq.routingKey. */
-    private static final String DEFAULT_ROUTING_KEY = "account.changed";
-
     private RabbitMqPublisher() {}
 
     /**
@@ -53,10 +50,7 @@ public final class RabbitMqPublisher {
         try (Connection connection = factory.newConnection("tomcatdovecotuseradmin-publisher");
              Channel channel = connection.createChannel()) {
             String exchange = AppConfig.get("rabbitmq.exchange", "mailacct.events");
-            String routingKey = AppConfig.get("rabbitmq.routingKey", DEFAULT_ROUTING_KEY);
-            if (routingKey.isBlank()) {
-                routingKey = DEFAULT_ROUTING_KEY;
-            }
+            String routingKey = AppConfig.get("rabbitmq.routingKey", "").trim(); // empty is valid (e.g. fanout exchange)
             channel.exchangeDeclarePassive(exchange); // only checks it exists (fails with NOT_FOUND); the app never creates broker objects
             String body = (reason == null || reason.isBlank()) ? "changed" : reason;
             channel.basicPublish(exchange, routingKey, null, body.getBytes(StandardCharsets.UTF_8));

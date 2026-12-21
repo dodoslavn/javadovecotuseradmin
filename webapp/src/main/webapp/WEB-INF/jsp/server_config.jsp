@@ -70,7 +70,7 @@
             </div>
             <div class="setting">
                 <div class="setting-label"><label for="rmq-routingkey"><%= msgs.get("rabbitmq.routingKey") %></label><span class="help-tip" tabindex="0" title="<%= msgs.get("rabbitmq.routingKey.hint") %>">?</span></div>
-                <div class="setting-control"><input type="text" id="rmq-routingkey" name="routingKey" value="<%= Html.esc(request.getAttribute("rmqRoutingKey")) %>" placeholder="account.changed"></div>
+                <div class="setting-control"><input type="text" id="rmq-routingkey" name="routingKey" value="<%= Html.esc(request.getAttribute("rmqRoutingKey")) %>"></div>
             </div>
             <div class="setting">
                 <div class="setting-label"><label for="rmq-queue"><%= msgs.get("rabbitmq.queue") %></label><span class="help-tip" tabindex="0" title="<%= msgs.get("rabbitmq.queue.hint") %>">?</span></div>
