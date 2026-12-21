@@ -1,6 +1,5 @@
 package eu.fordo.mailadmin.servlet;
 
-import eu.fordo.mailadmin.dao.Database;
 import eu.fordo.mailadmin.dao.SyncStatusDao;
 import eu.fordo.mailadmin.model.SyncStatus;
 import eu.fordo.mailadmin.service.AppConfig;
@@ -18,7 +17,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
-import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -50,12 +48,7 @@ public class ServerConfigServlet extends HttpServlet {
 
         String dbUrl = AppConfig.get("db.url", "");
         req.setAttribute("dbUrl", dbUrl);
-        try (Connection conn = Database.getConnection()) {
-            req.setAttribute("dbSystemName", DbSystem.describe(conn));
-        } catch (SQLException e) {
-            SentryReporter.captureException(e);
-            throw new ServletException(e);
-        }
+        req.setAttribute("dbSystemName", DbSystem.fromCode(AppConfig.get("db.system", "")).displayName());
         req.setAttribute("dbUser", AppConfig.get("db.user", ""));
         req.setAttribute("dbPasswordSet", !AppConfig.get("db.password", "").isBlank());
 
