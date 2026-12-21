@@ -47,9 +47,11 @@ public class PasswordService {
                 new InputStreamReader(proc.getInputStream(), StandardCharsets.UTF_8))) {
             output = reader.readLine();
         }
+        String stderr = new String(proc.getErrorStream().readAllBytes(), StandardCharsets.UTF_8).strip();
         int exit = proc.waitFor();
         if (exit != 0 || output == null) {
-            throw new IOException("doveadm pw failed with exit code " + exit);
+            throw new IOException("doveadm pw failed with exit code " + exit
+                    + (stderr.isEmpty() ? "" : ": " + stderr.substring(0, Math.min(stderr.length(), 300))));
         }
         return output.trim();
     }

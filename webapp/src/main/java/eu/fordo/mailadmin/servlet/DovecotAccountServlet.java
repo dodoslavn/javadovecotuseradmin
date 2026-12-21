@@ -96,6 +96,7 @@ public class DovecotAccountServlet extends HttpServlet {
         } catch (IOException | InterruptedException e) {
             SentryReporter.captureException(e);
             req.setAttribute("errorKey", "mailAccounts.error.hashFailed");
+            req.setAttribute("errorDetail", e.getMessage()); // admin-only page: the doveadm reason helps fixing the host
             if ("create".equals(action)) {
                 req.getRequestDispatcher("/WEB-INF/jsp/dovecot_account_new.jsp").forward(req, resp);
             } else {

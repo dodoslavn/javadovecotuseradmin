@@ -84,6 +84,27 @@
     </div>
 
     <div class="section">
+        <h3><%= msgs.get("serverConfig.general") %></h3>
+        <% if (request.getAttribute("generalError") != null) { %>
+            <div class="flash flash-error"><%= msgs.get((String) request.getAttribute("generalError")) %></div>
+        <% } %>
+        <form method="post" action="${ctx}/admin/server-config">
+            <input type="hidden" name="action" value="general">
+            <div class="setting">
+                <div class="setting-label"><label for="gen-baseurl"><%= msgs.get("serverConfig.general.baseUrl") %></label><span class="help-tip" tabindex="0" title="<%= msgs.get("serverConfig.general.baseUrl.hint") %>">?</span></div>
+                <div class="setting-control"><input type="text" id="gen-baseurl" name="baseUrl" value="<%= Html.esc(request.getAttribute("baseUrl")) %>" placeholder="https://dovecot.example.com"></div>
+            </div>
+            <div class="setting">
+                <div class="setting-label"><label for="gen-sentry"><%= msgs.get("serverConfig.general.sentryDsn") %></label><span class="help-tip" tabindex="0" title="<%= msgs.get("serverConfig.general.sentryDsn.hint") %>">?</span></div>
+                <div class="setting-control"><input type="text" id="gen-sentry" name="sentryDsn" value="<%= Html.esc(request.getAttribute("sentryDsn")) %>" placeholder="https://key@sentry.example.com/1"></div>
+            </div>
+            <div class="config-actions">
+                <button type="submit"><%= msgs.get("serverConfig.save") %></button>
+            </div>
+        </form>
+    </div>
+
+    <div class="section">
         <%
             SyncStatus syncStatus = (SyncStatus) request.getAttribute("syncStatus");
             String forceSyncResult = (String) request.getAttribute("forceSyncResult");

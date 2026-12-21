@@ -18,7 +18,7 @@
         <a class="btn" href="${ctx}/admin/dovecot-accounts/new"><%= msgs.get("mailAccounts.action.addNew") %></a>
     </div>
     <p class="page-intro"><%= msgs.get("mailAccounts.intro") %></p>
-    <% if (request.getAttribute("errorKey") != null) { %><div class="flash flash-error"><%= msgs.get((String) request.getAttribute("errorKey")) %></div><% } %>
+    <% if (request.getAttribute("errorKey") != null) { %><div class="flash flash-error"><%= msgs.get((String) request.getAttribute("errorKey")) %><% if (request.getAttribute("errorDetail") != null) { %>: <%= eu.fordo.mailadmin.service.Html.esc(request.getAttribute("errorDetail")) %><% } %></div><% } %>
 
     <div class="account-list">
         <%

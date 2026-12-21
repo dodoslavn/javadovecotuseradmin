@@ -18,6 +18,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.sql.SQLException;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -60,6 +62,10 @@ public class ServerConfigServlet extends HttpServlet {
 
         req.setAttribute("manageMailboxes", AppConfig.getBoolean("mail.manageMailboxes", true));
 
+        boolean generalPosted = "general".equals(req.getParameter("action")); // re-render after a validation error: keep what was typed
+        req.setAttribute("baseUrl", generalPosted ? req.getParameter("baseUrl") : AppConfig.get("app.base-url", ""));
+        req.setAttribute("sentryDsn", generalPosted ? req.getParameter("sentryDsn") : AppConfig.get("sentry.dsn", ""));
+
         boolean testing = req.getParameter("test") != null;
         req.setAttribute("rmqHost", rmqValue(req, testing, "host", "rabbitmq.host", ""));
         req.setAttribute("rmqPort", rmqValue(req, testing, "port", "rabbitmq.port", "5672"));
@@ -96,6 +102,10 @@ public class ServerConfigServlet extends HttpServlet {
         }
         if ("autosync".equals(action)) {
             updateAutoSync(req, resp);
+            return;
+        }
+        if ("general".equals(action)) {
+            updateGeneral(req, resp);
             return;
         }
         if (req.getParameter("test") != null) {
@@ -156,6 +166,58 @@ public class ServerConfigServlet extends HttpServlet {
             throw new ServletException(e);
         }
         resp.sendRedirect(PublicPath.ctx(req) + "/admin/server-config");
+    }
+
+    private void updateGeneral(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        String baseUrl = req.getParameter("baseUrl") == null ? "" : req.getParameter("baseUrl").trim().replaceAll("/+$", "");
+        String sentryDsn = req.getParameter("sentryDsn") == null ? "" : req.getParameter("sentryDsn").trim();
+        if (!baseUrl.isEmpty() && !isBaseUrl(baseUrl)) {
+            req.setAttribute("generalError", "serverConfig.general.invalidBaseUrl");
+            doGet(req, resp);
+            return;
+        }
+        if (!sentryDsn.isEmpty() && !isSentryDsn(sentryDsn)) {
+            req.setAttribute("generalError", "serverConfig.general.invalidSentryDsn");
+            doGet(req, resp);
+            return;
+        }
+        try {
+            AppConfig.update(Map.of("app.base-url", baseUrl, "sentry.dsn", sentryDsn));
+            SentryReporter.restart(); // picks up the new DSN immediately
+            auditService.record(req, "general_config_updated", "server_config", null,
+                    "baseUrl=" + baseUrl + " sentryDsn=" + (sentryDsn.isEmpty() ? "cleared" : "set"));
+        } catch (Exception e) {
+            SentryReporter.captureException(e);
+            throw new ServletException(e);
+        }
+        resp.sendRedirect(PublicPath.ctx(req) + "/admin/server-config");
+    }
+
+    /** http(s)://host[:port] with no path: the app is served at the site root behind the proxy. */
+    private static boolean isBaseUrl(String value) {
+        URI u = parse(value);
+        return u != null && isHttp(u) && u.getHost() != null && u.getUserInfo() == null
+                && (u.getRawPath() == null || u.getRawPath().isEmpty())
+                && u.getRawQuery() == null && u.getRawFragment() == null;
+    }
+
+    /** https://<public key>@host/<project id> */
+    private static boolean isSentryDsn(String value) {
+        URI u = parse(value);
+        return u != null && isHttp(u) && u.getHost() != null && u.getUserInfo() != null && !u.getUserInfo().isBlank()
+                && u.getRawPath() != null && u.getRawPath().length() > 1;
+    }
+
+    private static boolean isHttp(URI u) {
+        return "http".equals(u.getScheme()) || "https".equals(u.getScheme());
+    }
+
+    private static URI parse(String value) {
+        try {
+            return new URI(value);
+        } catch (URISyntaxException e) {
+            return null;
+        }
     }
 
     private void updateRabbitMq(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
