@@ -3,6 +3,7 @@ package eu.fordo.mailadmin.servlet;
 import eu.fordo.mailadmin.service.AppConfig;
 import eu.fordo.mailadmin.service.DbSystem;
 import eu.fordo.mailadmin.service.PasswordService;
+import eu.fordo.mailadmin.service.PublicPath;
 import eu.fordo.mailadmin.service.SchemaInstaller;
 import eu.fordo.mailadmin.service.SentryReporter;
 import jakarta.servlet.ServletException;
@@ -66,7 +67,7 @@ public class SetupServlet extends HttpServlet {
             case "step1" -> handleStep1(req, resp);
             case "install" -> handleInstall(req, resp);
             case "createAdmin" -> handleCreateAdmin(req, resp);
-            default -> resp.sendRedirect(req.getContextPath() + "/setup");
+            default -> resp.sendRedirect(PublicPath.ctx(req) + "/setup");
         }
     }
 
@@ -163,7 +164,7 @@ public class SetupServlet extends HttpServlet {
             SentryReporter.captureException(e);
             throw e;
         }
-        resp.sendRedirect(req.getContextPath() + "/login");
+        resp.sendRedirect(PublicPath.ctx(req) + "/login");
     }
 
     private void populateStep2(HttpServletRequest req, DbSystem dbSystem, String dbName, String host, String port,

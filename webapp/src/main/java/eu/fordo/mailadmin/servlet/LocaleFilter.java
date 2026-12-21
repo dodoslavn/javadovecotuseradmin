@@ -1,6 +1,7 @@
 package eu.fordo.mailadmin.servlet;
 
 import eu.fordo.mailadmin.dao.WebAccountDao;
+import eu.fordo.mailadmin.service.PublicPath;
 import eu.fordo.mailadmin.service.SentryReporter;
 import eu.fordo.mailadmin.service.SessionUtil;
 import jakarta.servlet.FilterChain;
@@ -57,7 +58,7 @@ public class LocaleFilter extends HttpFilter {
         }
         req.getSession(true).setAttribute(SESSION_KEY, lang);
         Cookie cookie = new Cookie(COOKIE_NAME, lang);
-        String ctx = req.getContextPath();
+        String ctx = PublicPath.ctx(req);
         cookie.setPath(ctx == null || ctx.isEmpty() ? "/" : ctx);
         cookie.setMaxAge(COOKIE_MAX_AGE);
         cookie.setHttpOnly(true);
@@ -97,6 +98,7 @@ public class LocaleFilter extends HttpFilter {
             lang = "en";
         }
         req.setAttribute(ATTR_LOCALE, Locale.forLanguageTag(lang));
+        req.setAttribute(PublicPath.ATTR, PublicPath.ctx(req));
         chain.doFilter(req, resp);
     }
 

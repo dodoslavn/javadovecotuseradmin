@@ -1,5 +1,6 @@
 package eu.fordo.mailadmin.servlet;
 
+import eu.fordo.mailadmin.service.PublicPath;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -12,6 +13,6 @@ import java.io.IOException;
 public class HomeServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        resp.sendRedirect(req.getContextPath() + "/my-accounts");
+        resp.sendRedirect(PublicPath.ctx(req) + "/my-accounts");
     }
 }

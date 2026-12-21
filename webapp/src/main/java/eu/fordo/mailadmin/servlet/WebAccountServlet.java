@@ -5,6 +5,7 @@ import eu.fordo.mailadmin.model.Role;
 import eu.fordo.mailadmin.model.WebAccount;
 import eu.fordo.mailadmin.service.AuditService;
 import eu.fordo.mailadmin.service.PasswordService;
+import eu.fordo.mailadmin.service.PublicPath;
 import eu.fordo.mailadmin.service.SentryReporter;
 import eu.fordo.mailadmin.service.SessionUtil;
 import jakarta.servlet.ServletException;
@@ -66,7 +67,7 @@ public class WebAccountServlet extends HttpServlet {
             SentryReporter.captureException(e);
             throw new ServletException(e);
         }
-        resp.sendRedirect(req.getContextPath() + "/admin/web-accounts");
+        resp.sendRedirect(PublicPath.ctx(req) + "/admin/web-accounts");
     }
 
     /**

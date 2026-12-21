@@ -23,6 +23,12 @@ public class AppStartupListener implements ServletContextListener {
     public void contextInitialized(ServletContextEvent sce) {
         SentryReporter.init();
 
+        // Tomcat only sees plain http behind the TLS proxy, so it would never flag the session
+        // cookie Secure on its own; derive it from the configured public URL instead.
+        if (AppConfig.baseUrl().startsWith("https://")) {
+            sce.getServletContext().getSessionCookieConfig().setSecure(true);
+        }
+
         // If DB credentials aren't configured yet, there's nothing to migrate — the setup
         // wizard (SetupServlet) runs SchemaInstaller itself once they're entered. If they
         // ARE already configured, this is what makes upgrading to a new WAR version with

@@ -4,6 +4,7 @@ import eu.fordo.mailadmin.dao.DovecotAccountDao;
 import eu.fordo.mailadmin.model.DovecotAccount;
 import eu.fordo.mailadmin.service.AuditService;
 import eu.fordo.mailadmin.service.PasswordService;
+import eu.fordo.mailadmin.service.PublicPath;
 import eu.fordo.mailadmin.service.RabbitMqPublisher;
 import eu.fordo.mailadmin.service.SentryReporter;
 import eu.fordo.mailadmin.service.SessionUtil;
@@ -79,6 +80,6 @@ public class MyAccountsServlet extends HttpServlet {
             doGet(req, resp);
             return;
         }
-        resp.sendRedirect(req.getContextPath() + "/my-accounts");
+        resp.sendRedirect(PublicPath.ctx(req) + "/my-accounts");
     }
 }

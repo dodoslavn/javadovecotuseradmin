@@ -1,5 +1,6 @@
 package eu.fordo.mailadmin.servlet;
 
+import eu.fordo.mailadmin.service.PublicPath;
 import eu.fordo.mailadmin.service.SessionUtil;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -13,6 +14,6 @@ public class LogoutServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         SessionUtil.logout(req);
-        resp.sendRedirect(req.getContextPath() + "/login");
+        resp.sendRedirect(PublicPath.ctx(req) + "/login");
     }
 }

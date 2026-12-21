@@ -1,6 +1,7 @@
 package eu.fordo.mailadmin.servlet;
 
 import eu.fordo.mailadmin.service.AppConfig;
+import eu.fordo.mailadmin.service.PublicPath;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpFilter;
@@ -27,11 +28,11 @@ public class SetupGateFilter extends HttpFilter {
         boolean configured = AppConfig.hasDbCredentials();
 
         if (!configured && !isSetupPath && !isStatic) {
-            resp.sendRedirect(req.getContextPath() + "/setup");
+            resp.sendRedirect(PublicPath.ctx(req) + "/setup");
             return;
         }
         if (configured && isSetupPath) {
-            resp.sendRedirect(req.getContextPath() + "/login");
+            resp.sendRedirect(PublicPath.ctx(req) + "/login");
             return;
         }
         chain.doFilter(req, resp);
