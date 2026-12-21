@@ -1,5 +1,6 @@
 package eu.fordo.mailadmin.servlet;
 
+import eu.fordo.mailadmin.dao.Database;
 import eu.fordo.mailadmin.dao.SyncStatusDao;
 import eu.fordo.mailadmin.model.SyncStatus;
 import eu.fordo.mailadmin.service.AppConfig;
@@ -17,12 +18,13 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
+import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Admin-only. MySQL/MariaDB settings are shown read-only — the app can't safely rewrite its
+ * Admin-only. Database settings are shown read-only — the app can't safely rewrite its
  * own DB credentials before it can even connect, so those stay host-edited-file-only.
  * RabbitMQ settings ARE editable here and get written back to
  * /etc/mailadmin/config.properties (not a DB table — see AppConfig) via AppConfig.update(),
@@ -48,7 +50,12 @@ public class ServerConfigServlet extends HttpServlet {
 
         String dbUrl = AppConfig.get("db.url", "");
         req.setAttribute("dbUrl", dbUrl);
-        req.setAttribute("dbSystemName", DbSystem.displayNameForUrl(dbUrl));
+        try (Connection conn = Database.getConnection()) {
+            req.setAttribute("dbSystemName", DbSystem.describe(conn));
+        } catch (SQLException e) {
+            SentryReporter.captureException(e);
+            throw new ServletException(e);
+        }
         req.setAttribute("dbUser", AppConfig.get("db.user", ""));
         req.setAttribute("dbPasswordSet", !AppConfig.get("db.password", "").isBlank());
 

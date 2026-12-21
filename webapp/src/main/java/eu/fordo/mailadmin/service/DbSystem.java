@@ -1,5 +1,9 @@
 package eu.fordo.mailadmin.service;
 
+import java.sql.Connection;
+import java.sql.DatabaseMetaData;
+import java.sql.SQLException;
+
 /**
  * The database systems this app can run against, and everything that differs between them:
  * JDBC driver class, URL scheme, default port, the host commands shown in the setup wizard, and
@@ -60,9 +64,13 @@ public enum DbSystem {
         return jdbcUrl != null && jdbcUrl.startsWith("jdbc:postgresql:");
     }
 
-    /** Human-friendly system name for a stored db.url (for the read-only server-config display). */
-    public static String displayNameForUrl(String jdbcUrl) {
-        return urlIsPostgres(jdbcUrl) ? POSTGRESQL.displayName : MARIADB.displayName + " / " + MYSQL.displayName;
+    /**
+     * The server's own product name and version (e.g. "MariaDB 11.8.9", "MySQL 8.4.3"). MariaDB and
+     * MySQL share a URL scheme and driver, so only the live server can tell them apart.
+     */
+    public static String describe(Connection conn) throws SQLException {
+        DatabaseMetaData md = conn.getMetaData();
+        return md.getDatabaseProductName() + " " + md.getDatabaseProductVersion();
     }
 
     /**
