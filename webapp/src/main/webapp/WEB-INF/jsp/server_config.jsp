@@ -192,6 +192,12 @@
             <div class="setting-label"><%= msgs.get("serverConfig.mailbox.manage") %></div>
             <div class="setting-control"><span class="badge"><%= manageMailboxes ? msgs.get("serverConfig.mailbox.on") : msgs.get("serverConfig.mailbox.off") %></span></div>
         </div>
+        <p class="page-intro" style="margin:1rem 0 .5rem"><%= msgs.get("serverConfig.mailbox.intro") %></p>
+        <ol class="page-intro" style="margin-top:0;padding-left:1.4rem">
+            <li><strong><%= msgs.get("serverConfig.mailbox.mode.managed.title") %></strong> &mdash; <%= msgs.get("serverConfig.mailbox.mode.managed.text") %></li>
+            <li><strong><%= msgs.get("serverConfig.mailbox.mode.namesOnly.title") %></strong> &mdash; <%= msgs.get("serverConfig.mailbox.mode.namesOnly.text") %></li>
+            <li><strong><%= msgs.get("serverConfig.mailbox.mode.off.title") %></strong> &mdash; <%= msgs.get("serverConfig.mailbox.mode.off.text") %></li>
+        </ol>
     </div>
     <% } %>
 </main>

@@ -7,7 +7,7 @@ public class DovecotAccount {
     private String username;
     private String passwordHash;
     private String status; // "active" | "disabled"
-    private String mailFolder; // Dovecot userdb mail location; several addresses may share one
+    private String mailboxName; // mailbox name (not a path); stored in column mail_folder; several addresses may share one
     private Instant createdAt;
     private Instant updatedAt;
 
@@ -23,8 +23,8 @@ public class DovecotAccount {
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
 
-    public String getMailFolder() { return mailFolder; }
-    public void setMailFolder(String mailFolder) { this.mailFolder = mailFolder; }
+    public String getMailboxName() { return mailboxName; }
+    public void setMailboxName(String mailboxName) { this.mailboxName = mailboxName; }
 
     public Instant getCreatedAt() { return createdAt; }
     public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }

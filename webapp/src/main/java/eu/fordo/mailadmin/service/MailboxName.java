@@ -2,9 +2,9 @@ package eu.fordo.mailadmin.service;
 
 /**
  * The per-mailbox name chosen in the web UI. It is only ever a single safe name component — never
- * a path. The sync agent turns it into the real on-disk location as prefix + name + postfix, with
- * the static prefix/postfix living in the agent config on the mail host. Keeping the UI to a bare
- * name (and validating it here) means a web user can't inject "../" or an absolute path to make
+ * a path. The sync agent expands it into the real on-disk location with its mailbox.path_template
+ * (which lives in the agent config on the mail host). Keeping the UI to a bare name (and
+ * validating it here) means a web user can't inject "../" or an absolute path to make
  * Dovecot/Postfix write a mailbox outside the configured base.
  */
 public final class MailboxName {

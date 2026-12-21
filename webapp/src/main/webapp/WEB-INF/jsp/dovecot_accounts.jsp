@@ -51,8 +51,8 @@
                     </select></label>
 
                 <% if (!Boolean.FALSE.equals(request.getAttribute("manageMailboxes"))) { %>
-                <label><%= msgs.get("mailAccounts.field.folder") %>
-                    <input type="text" name="mailboxName" value="<%= a.getMailFolder() == null ? "" : a.getMailFolder() %>" placeholder="<%= msgs.get("mailAccounts.folder.placeholder") %>"></label>
+                <label><%= msgs.get("mailAccounts.field.mailboxName") %>
+                    <input type="text" name="mailboxName" value="<%= a.getMailboxName() == null ? "" : a.getMailboxName() %>" placeholder="<%= msgs.get("mailAccounts.mailboxName.placeholder") %>"></label>
                 <% } %>
 
                 <div class="account-card-footer">

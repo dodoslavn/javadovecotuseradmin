@@ -27,8 +27,9 @@ db.password=change-me
 # rabbitmq.* — reuse the same broker/exchange the website is configured with on its
 # Server configuration page (see /etc/mailadmin/config.properties on the website host).
 # rabbitmq.exchange and rabbitmq.routingKey MUST match the website's values: the website
-# publishes change signals to that exchange with that routing key, and this agent binds its
-# queue to receive them. Leave routingKey blank/unset for the default, account.changed.
+# publishes change signals to that exchange with that routing key (blank = empty key), and
+# this agent binds its queue with the same key. NOTE: unlike the website, the agent falls back
+# to account.changed when routingKey is blank here, so set it explicitly to match the website.
 # (The status reports this agent sends back use the fixed "sync.status" routing key, which the
 # website's consumer already listens for — nothing to configure for that direction.)
 rabbitmq.host=127.0.0.1

@@ -51,7 +51,7 @@ account.
 ## Server configuration
 Database and RabbitMQ settings live in `/etc/mailadmin/config.properties` on the
 host, not in the database. The admin "Server configuration" page shows all of it; only the
-RabbitMQ section is editable from the UI (it writes back to that same file) — the app
+RabbitMQ and Application sections are editable from the UI (they write back to that same file) — the app
 deliberately can't rewrite its own database credentials from inside a page that needs those
 same credentials to even load.
 
@@ -63,6 +63,18 @@ proxied to `/tomcatdovecotuseradmin/`), set `app.base-url=https://dovecot.fordo.
 Requests arriving on that host then get links and redirects without the Tomcat context path, and
 the session cookie is flagged `Secure` when the URL is `https://`. The proxy must preserve the
 `Host` header. Restart Tomcat after changing it.
+
+### Mailbox names
+`mail.manageMailboxes` (default `true`) controls whether accounts get a "Mailbox name" field.
+Together with the sync agent's settings it gives three modes:
+
+1. **Managed** — enabled, and the agent has `mailbox.map_path` and `mailbox.path_template`. The
+   name (a safe single component, never a path; stored in `dovecot_accounts.mail_folder`) is
+   expanded by the template into the Postfix `virtual_mailbox_maps` file (`email<TAB>path`), then
+   the agent runs `mailbox.reload_command` (e.g. `postmap`).
+2. **Names only** — enabled, but the agent has no map settings. Names are stored; nothing uses them.
+3. **Not managed** — `mail.manageMailboxes=false`. No name field, nothing written; Dovecot and
+   Postfix derive the paths themselves.
 
 ## Roles
 - **ADMIN** — manage web logins, Dovecot mail accounts, the link between them, server config, and the audit log

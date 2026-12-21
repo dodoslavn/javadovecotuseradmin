@@ -121,8 +121,8 @@ public class DovecotAccountServlet extends HttpServlet {
         }
 
         // Mailbox name (only when this install manages mailboxes): the admin picks a bare name;
-        // blank defaults to the address's local part. The agent turns it into the real path as
-        // prefix+name+postfix, so we reject anything that isn't a safe single name component.
+        // blank defaults to the address's local part. The sync agent expands it into the real path
+        // via its path template, so we reject anything that isn't a safe single name component.
         String mailboxName = null;
         if (manageMailboxes()) {
             String nameParam = req.getParameter("mailboxName");
@@ -184,8 +184,8 @@ public class DovecotAccountServlet extends HttpServlet {
                 req.setAttribute("errorKey", "mailAccounts.error.invalidName");
                 return;
             }
-            if (!java.util.Objects.equals(account.getMailFolder(), newName)) {
-                dovecotAccountDao.setMailFolder(id, newName);
+            if (!java.util.Objects.equals(account.getMailboxName(), newName)) {
+                dovecotAccountDao.setMailboxName(id, newName);
                 auditService.record(req, "dovecot_account_mailbox_changed", "dovecot_account", id,
                         "username=" + username + " mailbox=" + newName);
                 RabbitMqPublisher.publishIfAutoSyncEnabled("auto: mailbox name changed for " + username);
