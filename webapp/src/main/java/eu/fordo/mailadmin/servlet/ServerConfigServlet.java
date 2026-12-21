@@ -45,7 +45,13 @@ public class ServerConfigServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         req.setAttribute("configFilePath", AppConfig.configFilePath());
-        req.setAttribute("configFilePresent", AppConfig.isConfigFilePresent());
+
+        AppConfig.Problem problem = AppConfig.problem();
+        if (problem != null) {
+            req.setAttribute("configProblem", problem);
+            req.getRequestDispatcher("/WEB-INF/jsp/server_config.jsp").forward(req, resp);
+            return;
+        }
 
         String dbUrl = AppConfig.get("db.url", "");
         req.setAttribute("dbUrl", dbUrl);
@@ -79,6 +85,10 @@ public class ServerConfigServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        if (AppConfig.problem() != null) {
+            doGet(req, resp); // no action without a sound config file; just show the notification
+            return;
+        }
         String action = req.getParameter("action");
         if ("forceSync".equals(action)) {
             forceSync(req, resp);

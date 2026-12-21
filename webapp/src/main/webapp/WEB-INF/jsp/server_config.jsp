@@ -1,5 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
-<%@ page import="eu.fordo.mailadmin.service.Messages, eu.fordo.mailadmin.service.DateFormatter, eu.fordo.mailadmin.service.Html, eu.fordo.mailadmin.model.SyncStatus" %>
+<%@ page import="eu.fordo.mailadmin.service.Messages, eu.fordo.mailadmin.service.DateFormatter, eu.fordo.mailadmin.service.Html, eu.fordo.mailadmin.service.AppConfig, eu.fordo.mailadmin.model.SyncStatus" %>
 <% Messages msgs = Messages.of(request); %>
 <!DOCTYPE html>
 <html lang="en">
@@ -14,14 +14,16 @@
 <%@ include file="nav.jspf" %>
 <main class="config-page">
     <h2><%= msgs.get("serverConfig.heading") %></h2>
-    <p class="page-intro"><%= msgs.get("serverConfig.pageIntro") %> <%= msgs.get("serverConfig.configFile") %>: <code><%= request.getAttribute("configFilePath") %></code></p>
-    <% if (!(Boolean) request.getAttribute("configFilePresent")) { %>
+    <% AppConfig.Problem problem = (AppConfig.Problem) request.getAttribute("configProblem"); %>
+    <% if (problem != null) { %>
         <div class="flash flash-warning">
             <%= msgs.get("serverConfig.intro") %>
-            <code><%= (String) request.getAttribute("configFilePath") %></code>
-            — <strong><%= msgs.get("serverConfig.fileMissing") %></strong>
+            <code><%= request.getAttribute("configFilePath") %></code>
+            — <strong><%= msgs.get("serverConfig.problem." + problem.kind().name()) %></strong>
+            <% if (!problem.detail().isEmpty()) { %><code><%= Html.esc(problem.detail()) %></code><% } %>
         </div>
-    <% } %>
+    <% } else { %>
+    <p class="page-intro"><%= msgs.get("serverConfig.pageIntro") %> <%= msgs.get("serverConfig.configFile") %>: <code><%= request.getAttribute("configFilePath") %></code></p>
 
     <div class="section">
         <div class="section-head">
@@ -170,5 +172,6 @@
             <div class="setting-control"><span class="badge"><%= manageMailboxes ? msgs.get("serverConfig.mailbox.on") : msgs.get("serverConfig.mailbox.off") %></span></div>
         </div>
     </div>
+    <% } %>
 </main>
 <%@ include file="footer.jspf" %>
