@@ -55,6 +55,9 @@ RabbitMQ section is editable from the UI (it writes back to that same file) — 
 deliberately can't rewrite its own database credentials from inside a page that needs those
 same credentials to even load.
 
+The app never creates or changes RabbitMQ objects: the exchange, the status queue and their
+bindings must already exist (it only publishes to the exchange and consumes from the queue).
+
 Behind a reverse proxy that serves the app at the site root (e.g. `https://dovecot.fordo.eu/`
 proxied to `/tomcatdovecotuseradmin/`), set `app.base-url=https://dovecot.fordo.eu` in that file.
 Requests arriving on that host then get links and redirects without the Tomcat context path, and

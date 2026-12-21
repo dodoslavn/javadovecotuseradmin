@@ -124,7 +124,8 @@ public class ServerConfigServlet extends HttpServlet {
                     req.getParameter("vhost"),
                     req.getParameter("username"),
                     password,
-                    req.getParameter("exchange"));
+                    req.getParameter("exchange"),
+                    req.getParameter("queue"));
             req.setAttribute("rmqTestOk", true);
         } catch (Exception e) {
             req.setAttribute("rmqTestError", RabbitMqConnectionTest.reason(e));
