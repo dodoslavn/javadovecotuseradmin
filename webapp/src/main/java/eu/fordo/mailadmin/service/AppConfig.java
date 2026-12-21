@@ -23,17 +23,27 @@ import java.util.Properties;
 public final class AppConfig {
 
     private static final Path CONFIG_PATH = Path.of("/etc/mailadmin/config.properties");
+    private static final List<String> MANDATORY_KEYS = List.of("db.url", "db.user", "db.password");
+
+    /** What is wrong with the config file; detail is the unreadable cause or the missing keys. */
+    public record Problem(Kind kind, String detail) {
+        public enum Kind { NOT_FOUND, UNREADABLE, MISSING_VALUES }
+    }
+
+    private static volatile String loadError;
     private static volatile Properties props = load();
 
     private AppConfig() {}
 
     private static Properties load() {
         Properties p = new Properties();
+        loadError = null;
         if (Files.isReadable(CONFIG_PATH)) {
             try (InputStream in = Files.newInputStream(CONFIG_PATH)) {
                 p.load(in);
-            } catch (IOException e) {
-                throw new RuntimeException("Failed to read " + CONFIG_PATH, e);
+            } catch (IOException | IllegalArgumentException e) {
+                loadError = e.getClass().getSimpleName() + (e.getMessage() == null ? "" : ": " + e.getMessage());
+                return new Properties();
             }
         }
         return p;
@@ -62,13 +72,28 @@ public final class AppConfig {
         return get("app.base-url", "").trim().replaceAll("/+$", "");
     }
 
-    public static boolean isConfigFilePresent() {
-        return Files.isReadable(CONFIG_PATH);
+    /** The first thing wrong with the config file, or null when it is present, readable and complete. */
+    public static Problem problem() {
+        if (!Files.exists(CONFIG_PATH)) {
+            return new Problem(Problem.Kind.NOT_FOUND, "");
+        }
+        if (!Files.isReadable(CONFIG_PATH)) {
+            return new Problem(Problem.Kind.UNREADABLE, "");
+        }
+        if (loadError != null) {
+            return new Problem(Problem.Kind.UNREADABLE, loadError);
+        }
+        List<String> missing = missingMandatoryKeys();
+        return missing.isEmpty() ? null : new Problem(Problem.Kind.MISSING_VALUES, String.join(", ", missing));
+    }
+
+    private static List<String> missingMandatoryKeys() {
+        return MANDATORY_KEYS.stream().filter(k -> get(k, "").isBlank()).toList();
     }
 
     /** Drives the setup-wizard gate: true only once real DB credentials have been written. */
     public static boolean hasDbCredentials() {
-        return !get("db.url", "").isBlank() && !get("db.user", "").isBlank() && !get("db.password", "").isBlank();
+        return missingMandatoryKeys().isEmpty();
     }
 
     public static String configFilePath() {

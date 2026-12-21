@@ -6,6 +6,7 @@ import eu.fordo.mailadmin.service.AppConfig;
 import eu.fordo.mailadmin.service.AuditService;
 import eu.fordo.mailadmin.service.DbSystem;
 import eu.fordo.mailadmin.service.PublicPath;
+import eu.fordo.mailadmin.service.RabbitMqConnectionTest;
 import eu.fordo.mailadmin.service.RabbitMqPublisher;
 import eu.fordo.mailadmin.service.SentryReporter;
 import eu.fordo.mailadmin.service.SessionUtil;
@@ -22,7 +23,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Admin-only. MySQL/MariaDB settings are shown read-only — the app can't safely rewrite its
+ * Admin-only. Database settings are shown read-only — the app can't safely rewrite its
  * own DB credentials before it can even connect, so those stay host-edited-file-only.
  * RabbitMQ settings ARE editable here and get written back to
  * /etc/mailadmin/config.properties (not a DB table — see AppConfig) via AppConfig.update(),
@@ -44,24 +45,30 @@ public class ServerConfigServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         req.setAttribute("configFilePath", AppConfig.configFilePath());
-        req.setAttribute("configFilePresent", AppConfig.isConfigFilePresent());
+
+        AppConfig.Problem problem = AppConfig.problem();
+        if (problem != null) {
+            req.setAttribute("configProblem", problem);
+            req.getRequestDispatcher("/WEB-INF/jsp/server_config.jsp").forward(req, resp);
+            return;
+        }
 
         String dbUrl = AppConfig.get("db.url", "");
         req.setAttribute("dbUrl", dbUrl);
-        req.setAttribute("dbSystemName", DbSystem.displayNameForUrl(dbUrl));
+        req.setAttribute("dbSystemName", DbSystem.fromCode(AppConfig.get("db.system", "")).displayName());
         req.setAttribute("dbUser", AppConfig.get("db.user", ""));
-        req.setAttribute("dbPasswordSet", !AppConfig.get("db.password", "").isBlank());
 
         req.setAttribute("manageMailboxes", AppConfig.getBoolean("mail.manageMailboxes", true));
 
-        req.setAttribute("rmqHost", AppConfig.get("rabbitmq.host", ""));
-        req.setAttribute("rmqPort", AppConfig.getInt("rabbitmq.port", 5672));
-        req.setAttribute("rmqVhost", AppConfig.get("rabbitmq.vhost", ""));
-        req.setAttribute("rmqUsername", AppConfig.get("rabbitmq.username", ""));
+        boolean testing = req.getParameter("test") != null;
+        req.setAttribute("rmqHost", rmqValue(req, testing, "host", "rabbitmq.host", ""));
+        req.setAttribute("rmqPort", rmqValue(req, testing, "port", "rabbitmq.port", "5672"));
+        req.setAttribute("rmqVhost", rmqValue(req, testing, "vhost", "rabbitmq.vhost", ""));
+        req.setAttribute("rmqUsername", rmqValue(req, testing, "username", "rabbitmq.username", ""));
         req.setAttribute("rmqPasswordSet", !AppConfig.get("rabbitmq.password", "").isBlank());
-        req.setAttribute("rmqExchange", AppConfig.get("rabbitmq.exchange", ""));
-        req.setAttribute("rmqRoutingKey", AppConfig.get("rabbitmq.routingKey", ""));
-        req.setAttribute("rmqQueue", AppConfig.get("rabbitmq.queue", ""));
+        req.setAttribute("rmqExchange", rmqValue(req, testing, "exchange", "rabbitmq.exchange", ""));
+        req.setAttribute("rmqRoutingKey", rmqValue(req, testing, "routingKey", "rabbitmq.routingKey", ""));
+        req.setAttribute("rmqQueue", rmqValue(req, testing, "queue", "rabbitmq.queue", ""));
 
         req.setAttribute("rmqConnected", SyncStatusRabbitMqConsumer.isConnected());
         req.setAttribute("autoSyncEnabled", "true".equals(AppConfig.get("sync.autosync", "false")));
@@ -78,6 +85,10 @@ public class ServerConfigServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        if (AppConfig.problem() != null) {
+            doGet(req, resp); // no action without a sound config file; just show the notification
+            return;
+        }
         String action = req.getParameter("action");
         if ("forceSync".equals(action)) {
             forceSync(req, resp);
@@ -87,7 +98,38 @@ public class ServerConfigServlet extends HttpServlet {
             updateAutoSync(req, resp);
             return;
         }
+        if (req.getParameter("test") != null) {
+            testRabbitMq(req, resp);
+            return;
+        }
         updateRabbitMq(req, resp);
+    }
+
+    /** The value for a RabbitMQ form field: what the admin just submitted when testing, else the saved setting. */
+    private static String rmqValue(HttpServletRequest req, boolean testing, String param, String key, String def) {
+        String v = testing ? req.getParameter(param) : null;
+        return v != null ? v : AppConfig.get(key, def);
+    }
+
+    private void testRabbitMq(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        String password = req.getParameter("password");
+        if (password == null || password.isBlank()) {
+            password = AppConfig.get("rabbitmq.password", ""); // blank = test with the saved password
+        }
+        try {
+            String port = req.getParameter("port");
+            RabbitMqConnectionTest.run(
+                    req.getParameter("host"),
+                    port == null || port.isBlank() ? 5672 : Integer.parseInt(port.trim()),
+                    req.getParameter("vhost"),
+                    req.getParameter("username"),
+                    password,
+                    req.getParameter("exchange"));
+            req.setAttribute("rmqTestOk", true);
+        } catch (Exception e) {
+            req.setAttribute("rmqTestError", RabbitMqConnectionTest.reason(e));
+        }
+        doGet(req, resp); // forward, not redirect, so the submitted values and the result survive
     }
 
     private void forceSync(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {

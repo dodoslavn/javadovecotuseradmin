@@ -60,11 +60,6 @@ public enum DbSystem {
         return jdbcUrl != null && jdbcUrl.startsWith("jdbc:postgresql:");
     }
 
-    /** Human-friendly system name for a stored db.url (for the read-only server-config display). */
-    public static String displayNameForUrl(String jdbcUrl) {
-        return urlIsPostgres(jdbcUrl) ? POSTGRESQL.displayName : MARIADB.displayName + " / " + MYSQL.displayName;
-    }
-
     /**
      * The host-side commands the setup wizard tells the admin to run to create the database and a
      * login for the app. Shared leading line creates the config dir; the rest is system-specific.
