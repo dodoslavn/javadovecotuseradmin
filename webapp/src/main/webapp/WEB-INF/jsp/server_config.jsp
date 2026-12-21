@@ -152,7 +152,6 @@
             <div class="setting-label"><%= msgs.get("serverConfig.dbUser") %></div>
             <div class="setting-control"><span class="setting-value"><%= request.getAttribute("dbUser") %></span></div>
         </div>
-        <p class="muted" style="margin-top:1rem;"><%= msgs.get("serverConfig.mysqlReadOnlyHint") %> <code><%= (String) request.getAttribute("configFilePath") %></code></p>
     </div>
 
     <% boolean manageMailboxes = (Boolean) request.getAttribute("manageMailboxes"); %>
@@ -163,6 +162,13 @@
             <div class="setting-control"><span class="badge"><%= manageMailboxes ? msgs.get("serverConfig.mailbox.on") : msgs.get("serverConfig.mailbox.off") %></span></div>
         </div>
         <p class="muted" style="margin-top:1rem;"><%= msgs.get("serverConfig.mailbox.hint") %> <code><%= (String) request.getAttribute("configFilePath") %></code></p>
+    </div>
+
+    <div class="section">
+        <div class="setting">
+            <div class="setting-label"><%= msgs.get("serverConfig.configFile") %></div>
+            <div class="setting-control"><span class="setting-value"><%= request.getAttribute("configFilePath") %></span></div>
+        </div>
     </div>
 </main>
 <%@ include file="footer.jspf" %>
