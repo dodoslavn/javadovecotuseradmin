@@ -17,16 +17,23 @@ public final class PublicPath {
     private PublicPath() {}
 
     public static String ctx(HttpServletRequest req) {
-        String ctx = req.getContextPath();
+        return viaBaseUrl(req) ? "" : req.getContextPath();
+    }
+
+    /** The configured public base URL if this request arrived via its host, otherwise null. */
+    public static String baseUrl(HttpServletRequest req) {
+        return viaBaseUrl(req) ? AppConfig.baseUrl() : null;
+    }
+
+    private static boolean viaBaseUrl(HttpServletRequest req) {
         String baseUrl = AppConfig.baseUrl();
         if (baseUrl.isEmpty()) {
-            return ctx;
+            return false;
         }
         try {
-            String host = URI.create(baseUrl).getHost();
-            return req.getServerName().equalsIgnoreCase(host) ? "" : ctx;
+            return req.getServerName().equalsIgnoreCase(URI.create(baseUrl).getHost());
         } catch (IllegalArgumentException e) {
-            return ctx;
+            return false;
         }
     }
 }

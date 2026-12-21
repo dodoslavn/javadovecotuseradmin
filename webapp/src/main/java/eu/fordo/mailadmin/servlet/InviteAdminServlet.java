@@ -91,8 +91,13 @@ public class InviteAdminServlet extends HttpServlet {
      * Absolute base URL for the public /invite page. Honours X-Forwarded-Proto / X-Forwarded-Host
      * so the link is correct behind the TLS reverse proxy (where Tomcat itself only sees plain
      * http on an internal port), falling back to the request's own scheme/host otherwise.
+     * Requests arriving via {@code app.base-url} use that URL as-is.
      */
     private static String inviteBaseUrl(HttpServletRequest req) {
+        String configured = PublicPath.baseUrl(req);
+        if (configured != null) {
+            return configured + "/invite";
+        }
         String proto = header(req, "X-Forwarded-Proto", req.getScheme());
         String host = header(req, "X-Forwarded-Host", null);
         if (host == null) {

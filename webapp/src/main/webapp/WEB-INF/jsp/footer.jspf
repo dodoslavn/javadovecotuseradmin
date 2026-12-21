@@ -22,7 +22,8 @@
     // called from a JSP reached via RequestDispatcher.forward() — which is every page in this
     // app. The original client-facing URL survives as this standard forward attribute instead.
     String forwardUri = (String) request.getAttribute("jakarta.servlet.forward.request_uri");
-    String basePath = forwardUri != null ? forwardUri : request.getRequestURI();
+    String requestUri = forwardUri != null ? forwardUri : request.getRequestURI();
+    String basePath = ((String) request.getAttribute("ctx")) + requestUri.substring(request.getContextPath().length());
 %>
 <footer>
     <div class="footer-inner">
