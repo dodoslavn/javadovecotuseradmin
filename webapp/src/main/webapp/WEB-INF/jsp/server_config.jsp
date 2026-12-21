@@ -24,33 +24,6 @@
     <% } %>
 
     <div class="section">
-        <h3><%= msgs.get("serverConfig.database") %> <span class="muted">(<%= request.getAttribute("dbSystemName") %>)</span></h3>
-        <div class="setting">
-            <div class="setting-label"><%= msgs.get("serverConfig.dbUrl") %></div>
-            <div class="setting-control"><span class="setting-value"><%= request.getAttribute("dbUrl") %></span></div>
-        </div>
-        <div class="setting">
-            <div class="setting-label"><%= msgs.get("serverConfig.dbUser") %></div>
-            <div class="setting-control"><span class="setting-value"><%= request.getAttribute("dbUser") %></span></div>
-        </div>
-        <div class="setting">
-            <div class="setting-label"><%= msgs.get("serverConfig.password") %></div>
-            <div class="setting-control"><span class="badge"><%= ((Boolean) request.getAttribute("dbPasswordSet")) ? msgs.get("serverConfig.passwordSet") : msgs.get("serverConfig.passwordNotSet") %></span></div>
-        </div>
-        <p class="muted" style="margin-top:1rem;"><%= msgs.get("serverConfig.mysqlReadOnlyHint") %> <code><%= (String) request.getAttribute("configFilePath") %></code></p>
-    </div>
-
-    <% boolean manageMailboxes = (Boolean) request.getAttribute("manageMailboxes"); %>
-    <div class="section">
-        <h3><%= msgs.get("serverConfig.mailbox") %></h3>
-        <div class="setting">
-            <div class="setting-label"><%= msgs.get("serverConfig.mailbox.manage") %></div>
-            <div class="setting-control"><span class="badge"><%= manageMailboxes ? msgs.get("serverConfig.mailbox.on") : msgs.get("serverConfig.mailbox.off") %></span></div>
-        </div>
-        <p class="muted" style="margin-top:1rem;"><%= msgs.get("serverConfig.mailbox.hint") %> <code><%= (String) request.getAttribute("configFilePath") %></code></p>
-    </div>
-
-    <div class="section">
         <div class="section-head">
             <h3><%= msgs.get("serverConfig.rabbitmq") %></h3>
             <span class="conn-status"><%= msgs.get("serverConfig.rabbitmq.connection") %>:
@@ -167,6 +140,33 @@
                 <button type="submit"><%= msgs.get("serverConfig.sync.forceSync") %></button>
             </form>
         </div>
+    </div>
+
+    <div class="section">
+        <h3><%= msgs.get("serverConfig.database") %> <span class="muted">(<%= request.getAttribute("dbSystemName") %>)</span></h3>
+        <div class="setting">
+            <div class="setting-label"><%= msgs.get("serverConfig.dbUrl") %></div>
+            <div class="setting-control"><span class="setting-value"><%= request.getAttribute("dbUrl") %></span></div>
+        </div>
+        <div class="setting">
+            <div class="setting-label"><%= msgs.get("serverConfig.dbUser") %></div>
+            <div class="setting-control"><span class="setting-value"><%= request.getAttribute("dbUser") %></span></div>
+        </div>
+        <div class="setting">
+            <div class="setting-label"><%= msgs.get("serverConfig.password") %></div>
+            <div class="setting-control"><span class="badge"><%= ((Boolean) request.getAttribute("dbPasswordSet")) ? msgs.get("serverConfig.passwordSet") : msgs.get("serverConfig.passwordNotSet") %></span></div>
+        </div>
+        <p class="muted" style="margin-top:1rem;"><%= msgs.get("serverConfig.mysqlReadOnlyHint") %> <code><%= (String) request.getAttribute("configFilePath") %></code></p>
+    </div>
+
+    <% boolean manageMailboxes = (Boolean) request.getAttribute("manageMailboxes"); %>
+    <div class="section">
+        <h3><%= msgs.get("serverConfig.mailbox") %></h3>
+        <div class="setting">
+            <div class="setting-label"><%= msgs.get("serverConfig.mailbox.manage") %></div>
+            <div class="setting-control"><span class="badge"><%= manageMailboxes ? msgs.get("serverConfig.mailbox.on") : msgs.get("serverConfig.mailbox.off") %></span></div>
+        </div>
+        <p class="muted" style="margin-top:1rem;"><%= msgs.get("serverConfig.mailbox.hint") %> <code><%= (String) request.getAttribute("configFilePath") %></code></p>
     </div>
 </main>
 <%@ include file="footer.jspf" %>
