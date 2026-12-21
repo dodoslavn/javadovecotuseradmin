@@ -1,5 +1,6 @@
 package eu.fordo.mailadmin.servlet;
 
+import eu.fordo.mailadmin.service.PublicPath;
 import eu.fordo.mailadmin.service.SessionUtil;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -33,7 +34,7 @@ public class AuthFilter extends HttpFilter {
         }
 
         if (!SessionUtil.isLoggedIn(req)) {
-            resp.sendRedirect(req.getContextPath() + LOGIN_PATH);
+            resp.sendRedirect(PublicPath.ctx(req) + LOGIN_PATH);
             return;
         }
 

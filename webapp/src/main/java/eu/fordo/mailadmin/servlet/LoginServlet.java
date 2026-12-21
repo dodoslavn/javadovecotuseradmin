@@ -3,6 +3,7 @@ package eu.fordo.mailadmin.servlet;
 import eu.fordo.mailadmin.dao.WebAccountDao;
 import eu.fordo.mailadmin.model.WebAccount;
 import eu.fordo.mailadmin.service.PasswordService;
+import eu.fordo.mailadmin.service.PublicPath;
 import eu.fordo.mailadmin.service.SentryReporter;
 import eu.fordo.mailadmin.service.SessionUtil;
 import jakarta.servlet.ServletException;
@@ -24,7 +25,7 @@ public class LoginServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         if (SessionUtil.isLoggedIn(req)) {
-            resp.sendRedirect(req.getContextPath() + "/");
+            resp.sendRedirect(PublicPath.ctx(req) + "/");
             return;
         }
         req.getRequestDispatcher("/WEB-INF/jsp/login.jsp").forward(req, resp);
@@ -43,7 +44,7 @@ public class LoginServlet extends HttpServlet {
                 // Adopt the account's saved language (if any) so it follows the user to this
                 // browser, overriding whatever was selected anonymously beforehand.
                 LocaleFilter.remember(req, resp, account.get().getLanguage());
-                resp.sendRedirect(req.getContextPath() + "/");
+                resp.sendRedirect(PublicPath.ctx(req) + "/");
                 return;
             }
         } catch (SQLException e) {

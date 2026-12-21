@@ -5,6 +5,7 @@ import eu.fordo.mailadmin.model.SyncStatus;
 import eu.fordo.mailadmin.service.AppConfig;
 import eu.fordo.mailadmin.service.AuditService;
 import eu.fordo.mailadmin.service.DbSystem;
+import eu.fordo.mailadmin.service.PublicPath;
 import eu.fordo.mailadmin.service.RabbitMqPublisher;
 import eu.fordo.mailadmin.service.SentryReporter;
 import eu.fordo.mailadmin.service.SessionUtil;
@@ -111,7 +112,7 @@ public class ServerConfigServlet extends HttpServlet {
             SentryReporter.captureException(e);
             throw new ServletException(e);
         }
-        resp.sendRedirect(req.getContextPath() + "/admin/server-config");
+        resp.sendRedirect(PublicPath.ctx(req) + "/admin/server-config");
     }
 
     private void updateRabbitMq(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -146,7 +147,7 @@ public class ServerConfigServlet extends HttpServlet {
             SentryReporter.captureException(e);
             throw new ServletException(e);
         }
-        resp.sendRedirect(req.getContextPath() + "/admin/server-config");
+        resp.sendRedirect(PublicPath.ctx(req) + "/admin/server-config");
     }
 
 }

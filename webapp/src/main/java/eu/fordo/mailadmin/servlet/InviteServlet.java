@@ -5,6 +5,7 @@ import eu.fordo.mailadmin.dao.WebAccountDao;
 import eu.fordo.mailadmin.model.WebAccountInvite;
 import eu.fordo.mailadmin.service.AuditService;
 import eu.fordo.mailadmin.service.PasswordService;
+import eu.fordo.mailadmin.service.PublicPath;
 import eu.fordo.mailadmin.service.SentryReporter;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -91,7 +92,7 @@ public class InviteServlet extends HttpServlet {
             auditService.recordActor(newId, "web_account_created", "web_account", newId,
                     "via invite, username=" + username + " role=" + invite.getRole());
 
-            resp.sendRedirect(req.getContextPath() + "/login?invited=1");
+            resp.sendRedirect(PublicPath.ctx(req) + "/login?invited=1");
         } catch (SQLException e) {
             SentryReporter.captureException(e);
             throw new ServletException(e);

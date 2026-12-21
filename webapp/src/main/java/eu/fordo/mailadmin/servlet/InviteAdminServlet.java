@@ -3,6 +3,7 @@ package eu.fordo.mailadmin.servlet;
 import eu.fordo.mailadmin.dao.InviteDao;
 import eu.fordo.mailadmin.model.Role;
 import eu.fordo.mailadmin.service.AuditService;
+import eu.fordo.mailadmin.service.PublicPath;
 import eu.fordo.mailadmin.service.SentryReporter;
 import eu.fordo.mailadmin.service.SessionUtil;
 import jakarta.servlet.ServletException;
@@ -50,7 +51,7 @@ public class InviteAdminServlet extends HttpServlet {
                 long id = Long.parseLong(req.getParameter("id"));
                 inviteDao.delete(id);
                 auditService.record(req, "web_account_invite_revoked", "web_account_invite", id, null);
-                resp.sendRedirect(req.getContextPath() + "/admin/web-accounts/invite");
+                resp.sendRedirect(PublicPath.ctx(req) + "/admin/web-accounts/invite");
                 return;
             }
             // default: generate a new invite
@@ -90,8 +91,13 @@ public class InviteAdminServlet extends HttpServlet {
      * Absolute base URL for the public /invite page. Honours X-Forwarded-Proto / X-Forwarded-Host
      * so the link is correct behind the TLS reverse proxy (where Tomcat itself only sees plain
      * http on an internal port), falling back to the request's own scheme/host otherwise.
+     * Requests arriving via {@code app.base-url} use that URL as-is.
      */
     private static String inviteBaseUrl(HttpServletRequest req) {
+        String configured = PublicPath.baseUrl(req);
+        if (configured != null) {
+            return configured + "/invite";
+        }
         String proto = header(req, "X-Forwarded-Proto", req.getScheme());
         String host = header(req, "X-Forwarded-Host", null);
         if (host == null) {
@@ -102,7 +108,7 @@ public class InviteAdminServlet extends HttpServlet {
                 host = host + ":" + port;
             }
         }
-        return proto + "://" + host + req.getContextPath() + "/invite";
+        return proto + "://" + host + PublicPath.ctx(req) + "/invite";
     }
 
     private static String header(HttpServletRequest req, String name, String fallback) {

@@ -7,8 +7,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><%= msgs.get("webAccounts.heading") %> — <%= msgs.get("app.title") %></title>
-    <link rel="icon" href="${pageContext.request.contextPath}/assets/logo.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css?v=<%= eu.fordo.mailadmin.service.AssetVersion.VALUE %>">
+    <link rel="icon" href="${ctx}/assets/logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="${ctx}/css/style.css?v=<%= eu.fordo.mailadmin.service.AssetVersion.VALUE %>">
 </head>
 <body>
 <%@ include file="nav.jspf" %>
@@ -16,8 +16,8 @@
     <div class="page-header">
         <h2><%= msgs.get("webAccounts.heading") %></h2>
         <div class="page-header-actions">
-            <a class="btn btn-secondary" href="${pageContext.request.contextPath}/admin/web-accounts/invite"><%= msgs.get("invite.action.addNew") %></a>
-            <a class="btn" href="${pageContext.request.contextPath}/admin/web-accounts/new"><%= msgs.get("webAccounts.action.addNew") %></a>
+            <a class="btn btn-secondary" href="${ctx}/admin/web-accounts/invite"><%= msgs.get("invite.action.addNew") %></a>
+            <a class="btn" href="${ctx}/admin/web-accounts/new"><%= msgs.get("webAccounts.action.addNew") %></a>
         </div>
     </div>
     <p class="page-intro"><%= msgs.get("webAccounts.intro") %></p>
@@ -29,7 +29,7 @@
             for (WebAccount a : accounts) {
         %>
         <div class="account-card<%= a.isEnabled() ? "" : " row-disabled" %>">
-            <form method="post" action="${pageContext.request.contextPath}/admin/web-accounts" class="form-grid">
+            <form method="post" action="${ctx}/admin/web-accounts" class="form-grid">
                 <input type="hidden" name="action" value="update">
                 <input type="hidden" name="id" value="<%= a.getId() %>">
 

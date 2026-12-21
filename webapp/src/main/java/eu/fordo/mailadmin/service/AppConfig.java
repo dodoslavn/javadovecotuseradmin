@@ -57,6 +57,11 @@ public final class AppConfig {
         return v == null || v.isBlank() ? defaultValue : "true".equalsIgnoreCase(v.trim());
     }
 
+    /** Public URL the app is served at behind a reverse proxy (e.g. https://dovecot.fordo.eu); empty when unset. */
+    public static String baseUrl() {
+        return get("app.base-url", "").trim().replaceAll("/+$", "");
+    }
+
     public static boolean isConfigFilePresent() {
         return Files.isReadable(CONFIG_PATH);
     }

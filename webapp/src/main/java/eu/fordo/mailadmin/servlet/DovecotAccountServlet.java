@@ -9,6 +9,7 @@ import eu.fordo.mailadmin.service.AppConfig;
 import eu.fordo.mailadmin.service.AuditService;
 import eu.fordo.mailadmin.service.MailboxName;
 import eu.fordo.mailadmin.service.PasswordService;
+import eu.fordo.mailadmin.service.PublicPath;
 import eu.fordo.mailadmin.service.RabbitMqPublisher;
 import eu.fordo.mailadmin.service.SentryReporter;
 import jakarta.servlet.ServletException;
@@ -102,7 +103,7 @@ public class DovecotAccountServlet extends HttpServlet {
             }
             return;
         }
-        resp.sendRedirect(req.getContextPath() + "/admin/dovecot-accounts");
+        resp.sendRedirect(PublicPath.ctx(req) + "/admin/dovecot-accounts");
     }
 
     private void create(HttpServletRequest req) throws SQLException, IOException, InterruptedException {

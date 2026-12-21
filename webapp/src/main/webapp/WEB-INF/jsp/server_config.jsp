@@ -7,8 +7,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><%= msgs.get("serverConfig.heading") %> — <%= msgs.get("app.title") %></title>
-    <link rel="icon" href="${pageContext.request.contextPath}/assets/logo.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css?v=<%= eu.fordo.mailadmin.service.AssetVersion.VALUE %>">
+    <link rel="icon" href="${ctx}/assets/logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="${ctx}/css/style.css?v=<%= eu.fordo.mailadmin.service.AssetVersion.VALUE %>">
 </head>
 <body>
 <%@ include file="nav.jspf" %>
@@ -61,7 +61,7 @@
                 <% } %>
             </span>
         </div>
-        <form method="post" action="${pageContext.request.contextPath}/admin/server-config">
+        <form method="post" action="${ctx}/admin/server-config">
             <input type="hidden" name="action" value="rabbitmq">
             <div class="setting">
                 <div class="setting-label"><label for="rmq-host"><%= msgs.get("rabbitmq.host") %></label></div>
@@ -124,7 +124,7 @@
         <div class="setting">
             <div class="setting-label"><label for="autosync-enabled"><%= msgs.get("serverConfig.sync.autoSync") %></label><span class="help-tip" tabindex="0" title="<%= msgs.get("serverConfig.sync.autoSync.hint") %>">?</span></div>
             <div class="setting-control">
-                <form method="post" action="${pageContext.request.contextPath}/admin/server-config">
+                <form method="post" action="${ctx}/admin/server-config">
                     <input type="hidden" name="action" value="autosync">
                     <input type="checkbox" id="autosync-enabled" name="enabled" value="true"
                            <%= ((Boolean) request.getAttribute("autoSyncEnabled")) ? "checked" : "" %>
@@ -162,7 +162,7 @@
         </div>
         <% } %>
         <div class="config-actions">
-            <form method="post" action="${pageContext.request.contextPath}/admin/server-config">
+            <form method="post" action="${ctx}/admin/server-config">
                 <input type="hidden" name="action" value="forceSync">
                 <button type="submit"><%= msgs.get("serverConfig.sync.forceSync") %></button>
             </form>

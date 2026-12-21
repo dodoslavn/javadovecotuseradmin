@@ -7,15 +7,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><%= msgs.get("mailAccounts.heading") %> — <%= msgs.get("app.title") %></title>
-    <link rel="icon" href="${pageContext.request.contextPath}/assets/logo.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css?v=<%= eu.fordo.mailadmin.service.AssetVersion.VALUE %>">
+    <link rel="icon" href="${ctx}/assets/logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="${ctx}/css/style.css?v=<%= eu.fordo.mailadmin.service.AssetVersion.VALUE %>">
 </head>
 <body>
 <%@ include file="nav.jspf" %>
 <main>
     <div class="page-header">
         <h2><%= msgs.get("mailAccounts.heading") %></h2>
-        <a class="btn" href="${pageContext.request.contextPath}/admin/dovecot-accounts/new"><%= msgs.get("mailAccounts.action.addNew") %></a>
+        <a class="btn" href="${ctx}/admin/dovecot-accounts/new"><%= msgs.get("mailAccounts.action.addNew") %></a>
     </div>
     <p class="page-intro"><%= msgs.get("mailAccounts.intro") %></p>
     <% if (request.getAttribute("errorKey") != null) { %><div class="flash flash-error"><%= msgs.get((String) request.getAttribute("errorKey")) %></div><% } %>
@@ -30,12 +30,12 @@
                 Long pairedWebAccountId = pairings.get(a.getId());
         %>
         <div class="account-card<%= active ? "" : " row-disabled" %>">
-            <form id="ma-delete-<%= a.getId() %>" method="post" action="${pageContext.request.contextPath}/admin/dovecot-accounts"
+            <form id="ma-delete-<%= a.getId() %>" method="post" action="${ctx}/admin/dovecot-accounts"
                   onsubmit="return confirm('<%= msgs.get("mailAccounts.confirm.delete") %>')">
                 <input type="hidden" name="action" value="delete">
                 <input type="hidden" name="id" value="<%= a.getId() %>">
             </form>
-            <form method="post" action="${pageContext.request.contextPath}/admin/dovecot-accounts" class="form-grid">
+            <form method="post" action="${ctx}/admin/dovecot-accounts" class="form-grid">
                 <input type="hidden" name="action" value="update">
                 <input type="hidden" name="id" value="<%= a.getId() %>">
 

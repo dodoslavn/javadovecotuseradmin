@@ -7,13 +7,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><%= msgs.get("invite.heading") %> — <%= msgs.get("app.title") %></title>
-    <link rel="icon" href="${pageContext.request.contextPath}/assets/logo.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css?v=<%= eu.fordo.mailadmin.service.AssetVersion.VALUE %>">
+    <link rel="icon" href="${ctx}/assets/logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="${ctx}/css/style.css?v=<%= eu.fordo.mailadmin.service.AssetVersion.VALUE %>">
 </head>
 <body>
 <%@ include file="nav.jspf" %>
 <main>
-    <a class="back-link" href="${pageContext.request.contextPath}/admin/web-accounts"><%= msgs.get("webAccounts.action.back") %></a>
+    <a class="back-link" href="${ctx}/admin/web-accounts"><%= msgs.get("webAccounts.action.back") %></a>
     <h2><%= msgs.get("invite.heading") %></h2>
     <p class="page-intro"><%= msgs.get("invite.intro") %></p>
 
@@ -27,7 +27,7 @@
     <% } %>
 
     <div class="section" style="max-width:480px;">
-        <form method="post" action="${pageContext.request.contextPath}/admin/web-accounts/invite" class="form-grid">
+        <form method="post" action="${ctx}/admin/web-accounts/invite" class="form-grid">
             <label><%= msgs.get("invite.suggestedUsername") %>
                 <input type="text" name="suggestedUsername"></label>
             <label><%= msgs.get("invite.expiryDays") %>
@@ -58,7 +58,7 @@
             </div>
             <div class="account-card-footer">
                 <div class="copy-row" style="flex:1 1 auto;"><input type="text" readonly value="<%= inviteBaseUrl %>?token=<%= inv.getToken() %>" onclick="this.select()"></div>
-                <form method="post" action="${pageContext.request.contextPath}/admin/web-accounts/invite">
+                <form method="post" action="${ctx}/admin/web-accounts/invite">
                     <input type="hidden" name="action" value="revoke">
                     <input type="hidden" name="id" value="<%= inv.getId() %>">
                     <button type="submit" class="btn-sm btn-danger"><%= msgs.get("invite.revoke") %></button>

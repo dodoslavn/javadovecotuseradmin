@@ -55,6 +55,12 @@ RabbitMQ section is editable from the UI (it writes back to that same file) — 
 deliberately can't rewrite its own database credentials from inside a page that needs those
 same credentials to even load.
 
+Behind a reverse proxy that serves the app at the site root (e.g. `https://dovecot.fordo.eu/`
+proxied to `/tomcatdovecotuseradmin/`), set `app.base-url=https://dovecot.fordo.eu` in that file.
+Requests arriving on that host then get links and redirects without the Tomcat context path, and
+the session cookie is flagged `Secure` when the URL is `https://`. The proxy must preserve the
+`Host` header. Restart Tomcat after changing it.
+
 ## Roles
 - **ADMIN** — manage web logins, Dovecot mail accounts, the link between them, server config, and the audit log
 - **USER** — view and self-service manage (change password, enable/disable) only the Dovecot account(s) an admin has linked to their login
