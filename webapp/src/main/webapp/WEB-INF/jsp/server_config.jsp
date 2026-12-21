@@ -1,5 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
-<%@ page import="eu.fordo.mailadmin.service.Messages, eu.fordo.mailadmin.service.DateFormatter, eu.fordo.mailadmin.model.SyncStatus" %>
+<%@ page import="eu.fordo.mailadmin.service.Messages, eu.fordo.mailadmin.service.DateFormatter, eu.fordo.mailadmin.service.Html, eu.fordo.mailadmin.model.SyncStatus" %>
 <% Messages msgs = Messages.of(request); %>
 <!DOCTYPE html>
 <html lang="en">
@@ -34,23 +34,28 @@
                 <% } %>
             </span>
         </div>
+        <% if (Boolean.TRUE.equals(request.getAttribute("rmqTestOk"))) { %>
+            <div class="flash flash-success"><%= msgs.get("serverConfig.rabbitmq.testSuccess") %></div>
+        <% } else if (request.getAttribute("rmqTestError") != null) { %>
+            <div class="flash flash-error"><%= msgs.get("serverConfig.rabbitmq.testError") %> <%= Html.esc(request.getAttribute("rmqTestError")) %></div>
+        <% } %>
         <form method="post" action="${ctx}/admin/server-config">
             <input type="hidden" name="action" value="rabbitmq">
             <div class="setting">
                 <div class="setting-label"><label for="rmq-host"><%= msgs.get("rabbitmq.host") %></label></div>
-                <div class="setting-control"><input type="text" id="rmq-host" name="host" value="<%= request.getAttribute("rmqHost") %>"></div>
+                <div class="setting-control"><input type="text" id="rmq-host" name="host" value="<%= Html.esc(request.getAttribute("rmqHost")) %>"></div>
             </div>
             <div class="setting">
                 <div class="setting-label"><label for="rmq-port"><%= msgs.get("rabbitmq.port") %></label></div>
-                <div class="setting-control"><input type="number" id="rmq-port" name="port" value="<%= request.getAttribute("rmqPort") %>"></div>
+                <div class="setting-control"><input type="number" id="rmq-port" name="port" value="<%= Html.esc(request.getAttribute("rmqPort")) %>"></div>
             </div>
             <div class="setting">
                 <div class="setting-label"><label for="rmq-vhost"><%= msgs.get("rabbitmq.vhost") %></label></div>
-                <div class="setting-control"><input type="text" id="rmq-vhost" name="vhost" value="<%= request.getAttribute("rmqVhost") %>"></div>
+                <div class="setting-control"><input type="text" id="rmq-vhost" name="vhost" value="<%= Html.esc(request.getAttribute("rmqVhost")) %>"></div>
             </div>
             <div class="setting">
                 <div class="setting-label"><label for="rmq-username"><%= msgs.get("rabbitmq.username") %></label></div>
-                <div class="setting-control"><input type="text" id="rmq-username" name="username" value="<%= request.getAttribute("rmqUsername") %>"></div>
+                <div class="setting-control"><input type="text" id="rmq-username" name="username" value="<%= Html.esc(request.getAttribute("rmqUsername")) %>"></div>
             </div>
             <div class="setting">
                 <div class="setting-label"><label for="rmq-password"><%= msgs.get("rabbitmq.password") %></label>
@@ -59,17 +64,20 @@
             </div>
             <div class="setting">
                 <div class="setting-label"><label for="rmq-exchange"><%= msgs.get("rabbitmq.exchange") %></label><span class="help-tip" tabindex="0" title="<%= msgs.get("rabbitmq.exchange.hint") %>">?</span></div>
-                <div class="setting-control"><input type="text" id="rmq-exchange" name="exchange" value="<%= request.getAttribute("rmqExchange") %>"></div>
+                <div class="setting-control"><input type="text" id="rmq-exchange" name="exchange" value="<%= Html.esc(request.getAttribute("rmqExchange")) %>"></div>
             </div>
             <div class="setting">
                 <div class="setting-label"><label for="rmq-routingkey"><%= msgs.get("rabbitmq.routingKey") %></label><span class="help-tip" tabindex="0" title="<%= msgs.get("rabbitmq.routingKey.hint") %>">?</span></div>
-                <div class="setting-control"><input type="text" id="rmq-routingkey" name="routingKey" value="<%= request.getAttribute("rmqRoutingKey") %>" placeholder="account.changed"></div>
+                <div class="setting-control"><input type="text" id="rmq-routingkey" name="routingKey" value="<%= Html.esc(request.getAttribute("rmqRoutingKey")) %>" placeholder="account.changed"></div>
             </div>
             <div class="setting">
                 <div class="setting-label"><label for="rmq-queue"><%= msgs.get("rabbitmq.queue") %></label><span class="help-tip" tabindex="0" title="<%= msgs.get("rabbitmq.queue.hint") %>">?</span></div>
-                <div class="setting-control"><input type="text" id="rmq-queue" name="queue" value="<%= request.getAttribute("rmqQueue") %>" placeholder="mailadmin.sync-status"></div>
+                <div class="setting-control"><input type="text" id="rmq-queue" name="queue" value="<%= Html.esc(request.getAttribute("rmqQueue")) %>" placeholder="mailadmin.sync-status"></div>
             </div>
-            <div class="config-actions"><button type="submit"><%= msgs.get("serverConfig.save") %></button></div>
+            <div class="config-actions">
+                <button type="submit"><%= msgs.get("serverConfig.save") %></button>
+                <button type="submit" name="test" value="1" class="btn-secondary"><%= msgs.get("serverConfig.rabbitmq.test") %></button>
+            </div>
         </form>
     </div>
 

@@ -6,6 +6,7 @@ import eu.fordo.mailadmin.service.AppConfig;
 import eu.fordo.mailadmin.service.AuditService;
 import eu.fordo.mailadmin.service.DbSystem;
 import eu.fordo.mailadmin.service.PublicPath;
+import eu.fordo.mailadmin.service.RabbitMqConnectionTest;
 import eu.fordo.mailadmin.service.RabbitMqPublisher;
 import eu.fordo.mailadmin.service.SentryReporter;
 import eu.fordo.mailadmin.service.SessionUtil;
@@ -53,14 +54,15 @@ public class ServerConfigServlet extends HttpServlet {
 
         req.setAttribute("manageMailboxes", AppConfig.getBoolean("mail.manageMailboxes", true));
 
-        req.setAttribute("rmqHost", AppConfig.get("rabbitmq.host", ""));
-        req.setAttribute("rmqPort", AppConfig.getInt("rabbitmq.port", 5672));
-        req.setAttribute("rmqVhost", AppConfig.get("rabbitmq.vhost", ""));
-        req.setAttribute("rmqUsername", AppConfig.get("rabbitmq.username", ""));
+        boolean testing = req.getParameter("test") != null;
+        req.setAttribute("rmqHost", rmqValue(req, testing, "host", "rabbitmq.host", ""));
+        req.setAttribute("rmqPort", rmqValue(req, testing, "port", "rabbitmq.port", "5672"));
+        req.setAttribute("rmqVhost", rmqValue(req, testing, "vhost", "rabbitmq.vhost", ""));
+        req.setAttribute("rmqUsername", rmqValue(req, testing, "username", "rabbitmq.username", ""));
         req.setAttribute("rmqPasswordSet", !AppConfig.get("rabbitmq.password", "").isBlank());
-        req.setAttribute("rmqExchange", AppConfig.get("rabbitmq.exchange", ""));
-        req.setAttribute("rmqRoutingKey", AppConfig.get("rabbitmq.routingKey", ""));
-        req.setAttribute("rmqQueue", AppConfig.get("rabbitmq.queue", ""));
+        req.setAttribute("rmqExchange", rmqValue(req, testing, "exchange", "rabbitmq.exchange", ""));
+        req.setAttribute("rmqRoutingKey", rmqValue(req, testing, "routingKey", "rabbitmq.routingKey", ""));
+        req.setAttribute("rmqQueue", rmqValue(req, testing, "queue", "rabbitmq.queue", ""));
 
         req.setAttribute("rmqConnected", SyncStatusRabbitMqConsumer.isConnected());
         req.setAttribute("autoSyncEnabled", "true".equals(AppConfig.get("sync.autosync", "false")));
@@ -86,7 +88,38 @@ public class ServerConfigServlet extends HttpServlet {
             updateAutoSync(req, resp);
             return;
         }
+        if (req.getParameter("test") != null) {
+            testRabbitMq(req, resp);
+            return;
+        }
         updateRabbitMq(req, resp);
+    }
+
+    /** The value for a RabbitMQ form field: what the admin just submitted when testing, else the saved setting. */
+    private static String rmqValue(HttpServletRequest req, boolean testing, String param, String key, String def) {
+        String v = testing ? req.getParameter(param) : null;
+        return v != null ? v : AppConfig.get(key, def);
+    }
+
+    private void testRabbitMq(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        String password = req.getParameter("password");
+        if (password == null || password.isBlank()) {
+            password = AppConfig.get("rabbitmq.password", ""); // blank = test with the saved password
+        }
+        try {
+            String port = req.getParameter("port");
+            RabbitMqConnectionTest.run(
+                    req.getParameter("host"),
+                    port == null || port.isBlank() ? 5672 : Integer.parseInt(port.trim()),
+                    req.getParameter("vhost"),
+                    req.getParameter("username"),
+                    password,
+                    req.getParameter("exchange"));
+            req.setAttribute("rmqTestOk", true);
+        } catch (Exception e) {
+            req.setAttribute("rmqTestError", RabbitMqConnectionTest.reason(e));
+        }
+        doGet(req, resp); // forward, not redirect, so the submitted values and the result survive
     }
 
     private void forceSync(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
