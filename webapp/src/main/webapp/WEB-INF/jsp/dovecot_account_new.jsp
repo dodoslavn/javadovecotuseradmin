@@ -16,7 +16,7 @@
     <a class="back-link" href="${ctx}/admin/dovecot-accounts"><%= msgs.get("mailAccounts.action.back") %></a>
     <h2><%= msgs.get("mailAccounts.create.legend") %></h2>
     <p class="page-intro"><%= msgs.get("mailAccounts.create.intro") %></p>
-    <% if (request.getAttribute("errorKey") != null) { %><div class="flash flash-error"><%= msgs.get((String) request.getAttribute("errorKey")) %></div><% } %>
+    <% if (request.getAttribute("errorKey") != null) { %><div class="flash flash-error"><%= msgs.get((String) request.getAttribute("errorKey")) %><% if (request.getAttribute("errorDetail") != null) { %>: <%= eu.fordo.mailadmin.service.Html.esc(request.getAttribute("errorDetail")) %><% } %></div><% } %>
 
     <div class="section">
         <form method="post" action="${ctx}/admin/dovecot-accounts" class="form-grid">

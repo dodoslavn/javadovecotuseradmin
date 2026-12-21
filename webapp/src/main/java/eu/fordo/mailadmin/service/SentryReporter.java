@@ -23,6 +23,12 @@ public final class SentryReporter {
         LOG.info("Sentry initialized");
     }
 
+    /** Re-reads sentry.dsn after it was changed from the admin UI. */
+    public static void restart() {
+        Sentry.close();
+        init();
+    }
+
     public static void captureException(Throwable t) {
         LOG.log(Level.SEVERE, t.getMessage(), t);
         Sentry.captureException(t);

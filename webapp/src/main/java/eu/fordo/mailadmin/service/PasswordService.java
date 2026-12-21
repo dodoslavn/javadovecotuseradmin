@@ -28,12 +28,13 @@ public class PasswordService {
     }
 
     /**
-     * Shells out to `doveadm pw -s SCHEME`, feeding the plaintext via stdin (twice, for its
+     * Shells out to `doveadm -O pw -s SCHEME` (-O: don't read /etc/dovecot, which the Tomcat user
+     * can't and needn't read just to hash), feeding the plaintext via stdin (twice, for its
      * "repeat password" prompt) rather than as a CLI argument — argv is visible to other
      * local users via /proc/<pid>/cmdline, stdin is not.
      */
     public String hashDovecotPassword(String plaintext) throws IOException, InterruptedException {
-        ProcessBuilder pb = new ProcessBuilder("doveadm", "pw", "-s", DOVEADM_SCHEME);
+        ProcessBuilder pb = new ProcessBuilder("doveadm", "-O", "pw", "-s", DOVEADM_SCHEME);
         pb.redirectErrorStream(false);
         Process proc = pb.start();
         try (OutputStream stdin = proc.getOutputStream()) {
@@ -47,9 +48,11 @@ public class PasswordService {
                 new InputStreamReader(proc.getInputStream(), StandardCharsets.UTF_8))) {
             output = reader.readLine();
         }
+        String stderr = new String(proc.getErrorStream().readAllBytes(), StandardCharsets.UTF_8).strip();
         int exit = proc.waitFor();
         if (exit != 0 || output == null) {
-            throw new IOException("doveadm pw failed with exit code " + exit);
+            throw new IOException("doveadm pw failed with exit code " + exit
+                    + (stderr.isEmpty() ? "" : ": " + stderr.substring(0, Math.min(stderr.length(), 300))));
         }
         return output.trim();
     }
